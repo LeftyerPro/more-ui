@@ -1,7 +1,7 @@
 /** util.ts 共享核心工具：菜单树、头像、图标、常量 by:Leftyer dt:2024-08-06 */
 
 import { createElement, type CSSProperties, type ElementType, type ReactNode } from 'react';
-import { Tag } from 'antd';
+import { Modal, Tag, type TablePaginationConfig, type TableProps } from 'antd';
 import { transport } from './transport';
 
 /** ===================== 1. 领域模型 ===================== */
@@ -229,3 +229,117 @@ export const captchaUtil = {
     /** 在 Canvas 上绘制验证码 */
     draw(canvas: HTMLCanvasElement | null, text: string): void { const ctx = canvas?.getContext('2d'); if (!canvas || !ctx) return; const { width, height } = canvas; ctx.clearRect(0, 0, width, height); ctx.fillStyle = '#f2f4f8'; ctx.fillRect(0, 0, width, height); [...text].forEach((char, i) => { ctx.save(); ctx.font = `${DRAW.fontSizeBase + rand(DRAW.fontSizeJitter)}px Arial`; ctx.fillStyle = `hsl(${rand(360)}, ${DRAW.saturation}, ${DRAW.lightness})`; ctx.translate(DRAW.xBase + i * DRAW.xStep + randFloat(DRAW.xJitter), height / 2 + 6 + randFloat(DRAW.yJitter)); ctx.rotate((Math.random() - 0.5) * DRAW.rotateJitter); ctx.fillText(char, 0, 0); ctx.restore(); }); for (let i = 0; i < DRAW.noiseLines; i++) { ctx.strokeStyle = `rgba(${rand(DRAW.noiseMax)},${rand(DRAW.noiseMax)},${rand(DRAW.noiseMax)},${DRAW.noiseAlpha})`; ctx.beginPath(); ctx.moveTo(randFloat(width), randFloat(height)); ctx.lineTo(randFloat(width), randFloat(height)); ctx.stroke(); } }
 };
+
+/** ===================== 8. 领域映射与表格工具 ===================== */
+
+/** 资源类型 */
+export const RES_TYPE_MAP: Record<number, TagItem> = { 1: { text: '菜单', color: 'blue' }, 2: { text: '按钮', color: 'green' } };
+
+/** 分组类型 */
+export const GROUP_TYPE_MAP: Record<number, TagItem> = { 1: { text: '系统', color: 'blue' }, 2: { text: '业务', color: 'green' } };
+
+/** 日志级别 */
+export const LEVEL_MAP: Record<number, TagItem> = { 1: { text: 'DEBUG', color: 'green' }, 2: { text: 'INFO', color: 'blue' }, 3: { text: 'WARN', color: 'orange' }, 4: { text: 'ERROR', color: 'red' } };
+
+/** 日志类型 */
+export const TYPE_MAP: Record<number, TagItem> = { 1: { text: '登录', color: 'blue' }, 2: { text: '操作', color: 'green' }, 3: { text: '系统', color: 'purple' } };
+
+/** 字典类型 */
+export const DIC_TYPE_MAP: Record<number, TagItem> = { 1: { text: '系统', color: 'blue' }, 2: { text: '业务', color: 'green' } };
+
+/** 启用状态 */
+export const STATUS_MAP: Record<number, TagItem> = { 1: { text: '启用', color: 'green' }, 2: { text: '禁用', color: 'red' } };
+
+/** 菜单标签 */
+export const MENU_TAG = { USER: 'UserInfoView', ROLE: 'RoleInfoView', ORG: 'OrgInfoView', MENU: 'MenuInfoView', ACTION: 'ActionInfoView', DICT: 'DictInfoView', LOG: 'LogInfoView', FLOW: 'ApprovalFlowView', TASK: 'ApprovalTaskView', RECORD: 'ApprovalRecordView', LEAVE: 'LeaveView', DOC: 'DocView' } as const;
+
+/** 按钮动作码 */
+export const ACT_CODE = { VIEW: 'VIEW', ADD: 'ADD', EDIT: 'EDIT', DELETE: 'DELETE', UPLOAD: 'UPLOAD', DOWNLOAD: 'DOWNLOAD', SHARE: 'SHARE' } as const;
+
+/** 审批单状态 */
+export const APPROVAL_STATUS_MAP: Record<number, TagItem> = { 1: { text: '审批中', color: 'processing' }, 2: { text: '已通过', color: 'success' }, 3: { text: '已驳回', color: 'error' }, 4: { text: '已撤销', color: 'default' } };
+
+/** 待办任务状态 */
+export const TASK_STATUS_MAP: Record<number, TagItem> = { 1: { text: '待处理', color: 'warning' }, 2: { text: '已处理', color: 'default' } };
+
+/** 审批动作 */
+export const APPROVAL_ACTION_MAP: Record<number, TagItem> = { 1: { text: '提交', color: 'blue' }, 2: { text: '同意', color: 'success' }, 3: { text: '驳回', color: 'error' }, 4: { text: '撤销', color: 'default' } };
+
+/** 审批人类型 */
+export const APPROVER_TYPE_MAP: Record<number, TagItem> = { 1: { text: '按组织', color: 'blue' }, 2: { text: '按人员', color: 'purple' }, 3: { text: '组织+人员', color: 'geekblue' } };
+
+/** 业务类型 */
+export const BIZ_TYPE_MAP: Record<number, TagItem> = { 1: { text: '通用申请', color: 'blue' }, 2: { text: '费用报销', color: 'orange' }, 3: { text: '请假', color: 'green' } };
+
+/** 单据状态含草稿 */
+export const DOC_STATUS_MAP: Record<number, TagItem> = { 0: { text: '待提交', color: 'default' }, ...APPROVAL_STATUS_MAP };
+
+/** 单据状态码 */
+export const DOC_STATUS = { DRAFT: 0, RUNNING: 1, PASS: 2, REJECT: 3, WITHDRAW: 4 } as const;
+
+/** 请假类型 */
+export const LEAVE_TYPE_MAP: Record<number, TagItem> = { 1: { text: '事假', color: 'blue' }, 2: { text: '病假', color: 'orange' }, 3: { text: '年假', color: 'green' }, 4: { text: '调休', color: 'purple' } };
+
+/** 通用树选项 */
+export interface TreeOption { title: string; value: string; key: string; children?: TreeOption[]; }
+
+/** 查询条件直传 */
+export const queryOf = <T>(value: Record<string, unknown>): T => value as T;
+
+/** 列表数据取值 */
+export const dtoRows = <T>(data: unknown): T[] => (Array.isArray(data) ? (data.filter(isRecord) as T[]) : []);
+
+/** 取成功数据 */
+export const resData = <T>(res?: { code?: number; data?: unknown }): T | undefined => (res && res.code === 1 ? res.data as T : undefined);
+
+/** 映射取文本 */
+export const mapText = (map: Record<number, TagItem>, value?: number, fallback = '-'): string => map[value ?? 0]?.text ?? fallback;
+
+/** 映射转选项 */
+export const toOptions = (map: Record<number, TagItem>) => Object.entries(map).map(([k, v]) => ({ value: Number(k), label: v.text }));
+
+/** 确认删除对话框 */
+export const confirmDelete = (title: string, onOk: () => void) => Modal.confirm({ title, okText: '确定', cancelText: '取消', centered: true, onOk });
+
+/** 表格序号列 */
+export const indexColumn = <T = unknown>(page: number, pageSize: number): NonNullable<TableProps<T>['columns']>[number] => ({ title: '序号', width: 60, align: 'center', render: (_, __, i) => (page - 1) * pageSize + i + 1 });
+
+/** 统一分页配置 */
+export const pagePagination = (current: number, pageSize: number, total: number, onChange: TablePaginationConfig['onChange']): TablePaginationConfig => ({ current, pageSize, total, showSizeChanger: true, showQuickJumper: true, locale: { items_per_page: '/页', jump_to: '跳至', jump_to_confirm: '确定', page: '页' }, showTotal: value => `共 ${value} 条`, onChange });
+
+/** 收集子孙 ID */
+const collectSubtreeIds = <T extends { id: string; children?: T[] }>(node: T): string[] => [node.id, ...(node.children?.flatMap(child => collectSubtreeIds(child)) ?? [])];
+
+/** 节点及子孙 ID */
+export const subtreeIdsOf = <T extends { id: string; children?: T[] }>(nodes: T[], id: string): Set<string> => {
+    for (const node of nodes) {
+        if (node.id === id) return new Set(collectSubtreeIds(node));
+        const found = node.children ? subtreeIdsOf(node.children, id) : undefined;
+        if (found?.size) return found;
+    }
+    return new Set<string>();
+};
+
+/** 节点及祖先 ID */
+export const collectVisibleIds = <T extends { id: string; parentId?: string }>(all: T[], match: (item: T) => boolean): Set<string> => {
+    const visible = new Set<string>(); all.filter(match).forEach(item => {
+        let cur: T | undefined = item; while (cur && !visible.has(cur.id)) {
+            visible.add(cur.id);
+            const parentId: string | undefined = cur.parentId; cur = all.find(node => node.id === parentId);
+        }
+    }); return visible;
+};
+
+/** 按 parentId 归组 */
+const groupByParent = <T extends { id: string; parentId?: string }>(list: T[]): { roots: T[]; childrenOf: Map<string, T[]> } => {
+    const byId = new Map<string, T>(), childrenOf = new Map<string, T[]>(), roots: T[] = [];
+    list.forEach(item => byId.set(item.id, item));
+    list.forEach(item => { const parent = item.parentId ? byId.get(item.parentId) : undefined; if (!parent) { roots.push(item); return; } const bucket = childrenOf.get(parent.id); if (bucket) bucket.push(item); else childrenOf.set(parent.id, [item]); });
+    return { roots, childrenOf };
+};
+
+/** 按 parentId 成树 */
+export const buildTreeByParent = <T extends { id: string; parentId?: string }>(list: T[], toOption: (item: T) => TreeOption): TreeOption[] => { const { roots, childrenOf } = groupByParent(list); const build = (items: T[]): TreeOption[] => items.map(item => { const node = toOption(item); const kids = childrenOf.get(item.id); if (kids) node.children = build(kids); return node; }); return build(roots); };
+
+/** 平铺转树 */
+export const buildTreeData = <T extends { id: string; parentId?: string }>(list: T[]): (T & { children?: T[] })[] => { const { roots, childrenOf } = groupByParent(list); const build = (items: T[]): (T & { children?: T[] })[] => items.map(item => { const kids = childrenOf.get(item.id); return kids ? { ...item, children: build(kids) } : { ...item }; }); return build(roots); };
