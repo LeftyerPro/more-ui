@@ -154,3 +154,6 @@ export const MenuProvider = ({ children, roles }: MenuProviderProps) => {
 
 /** 全局菜单 Hook */
 export const useMenu = () => { const ctx = useContext(MenuContext); if (!ctx) throw new Error('useMenu must be used within MenuProvider'); return ctx; };
+
+/** 安全取菜单重载：不在 MenuProvider 内时返回 undefined，供页面按需触发刷新 */
+export const useMenuReload = (): (() => void) | undefined => useContext(MenuContext)?.reload;

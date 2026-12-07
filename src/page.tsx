@@ -92,13 +92,15 @@ interface CrudApi<T extends { id: string }> {
     add?: (dto: T) => Promise<ApiRes>;
     edit?: (dto: T) => Promise<ApiRes>;
     failMsg?: (isAdd: boolean) => string;
+    /** 保存成功后的回调，用于开关类字典即时同步菜单 */
+    onSaved?: (dto: T) => void;
 }
 
 /** CRUD 三件套 */
 export function useCrudActions<T extends { id: string }>(page: PageHandle<T>, api: CrudApi<T>) {
     const { add, edit } = api;
     /** 提交新增/编辑 */
-    const handleSubmit = add && edit ? async () => { try { page.setSaving(true); const values = await page.editForm.validateFields(); const dto = { ...values, id: page.isAdd ? '' : (page.modalRecord?.id ?? '') } as T; const res = page.isAdd ? await add(dto) : await edit(dto); if (!toastCode(res, '保存成功', api.failMsg ? api.failMsg(page.isAdd) : '保存失败')) return; page.closeModal(); void api.reload(); } catch (e) { if (isFormValidateError(e)) return; failToast(e, '保存失败'); } finally { page.setSaving(false); } } : undefined;
+    const handleSubmit = add && edit ? async () => { try { page.setSaving(true); const values = await page.editForm.validateFields(); const dto = { ...values, id: page.isAdd ? '' : (page.modalRecord?.id ?? '') } as T; const res = page.isAdd ? await add(dto) : await edit(dto); if (!toastCode(res, '保存成功', api.failMsg ? api.failMsg(page.isAdd) : '保存失败')) return; page.closeModal(); api.onSaved?.(dto); void api.reload(); } catch (e) { if (isFormValidateError(e)) return; failToast(e, '保存失败'); } finally { page.setSaving(false); } } : undefined;
     /** 单条删除 */
     const handleDelete = async (id: string) => { try { const res = await api.remove(id); if (toastCode(res, '删除成功', '删除失败')) void api.reload(); } catch (e) { failToast(e, '删除失败'); } };
     /** 批量删除 */

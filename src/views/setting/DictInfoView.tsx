@@ -1,12 +1,13 @@
 /** DictInfoView.tsx 字典管理页面 by:Leftyer dt:2024-08-06 */
 
 import { useCallback, useEffect, type ReactNode } from 'react';
-import { Card, Table, Button, Space, Modal, Descriptions, Form, Input, Select, Row, Col, InputNumber, type TableProps } from 'antd';
+import { Card, Table, Button, Space, Modal, Descriptions, Form, Input, Select, Row, Col, InputNumber, message, type TableProps } from 'antd';
 import { PlusOutlined, DeleteOutlined, SearchOutlined, ReloadOutlined, ExportOutlined } from '@ant-design/icons';
 import { formatDateTime, type ExportColumn, confirmDelete, indexColumn, pagePagination, toOptions, renderTag, dtoRows, resData, mapText, PLACEHOLDER, DIC_TYPE_MAP, MENU_TAG, ACT_CODE } from '../../util';
 import { failToast } from '../../notify';
 import ExportPlugin from '../../components/ExportPlugin';
 import { usePage, useCrudActions, DetailFooter, EditFooter } from '../../page';
+import { useMenuReload } from '../../store/globalState';
 import { ViewStyle } from '../../styles';
 import type { DictInfoViewProps, DictQuery, DictRecord } from '../types';
 
@@ -22,6 +23,9 @@ export default function DictInfoView({ can, getPage, getList, remove, batchRemov
 
     /** 打开弹窗 */
     const openModal = (type: 'detail' | 'edit' | 'add', record?: DictRecord) => pageOpenModal(type, record, type === 'add' ? { dicType: 1, sortOrder: 0 } : undefined);
+
+    /** 菜单重载句柄 */
+    const reloadMenu = useMenuReload();
 
     /** 构建查询条件 */
     const buildQuery = useCallback((isExport = false): DictQuery => { const values = searchForm.getFieldsValue(); const base = { ...(values.keyword && { dickeyLike: values.keyword, dicValLike: values.keyword }), ...(values.dicType && { dicType: values.dicType }) }; return isExport ? base : { ...base, pageIndex: page, pageSize }; }, [page, pageSize, searchForm]);
@@ -42,7 +46,10 @@ export default function DictInfoView({ can, getPage, getList, remove, batchRemov
     const fetchExportData = async (): Promise<Record<string, unknown>[]> => { try { const query = selectedRowKeys.length > 0 ? { idIn: selectedRowKeys.map(String) } : buildQuery(true); const res = await getList(query); const list = dtoRows<DictRecord>(resData(res)); return list.map(r => ({ ...r, dicType: mapText(DIC_TYPE_MAP, r.dicType), ctime: formatDateTime(r.ctime) })); } catch (e) { failToast(e, '导出数据拉取失败'); return []; } };
 
     /** CRUD 三件套 */
-    const { handleSubmit, handleDelete, handleBatchDelete } = useCrudActions(store, { add, edit, remove, batchRemove, reload: loadData });
+    const { handleSubmit, handleDelete, handleBatchDelete } = useCrudActions(store, { add, edit, remove, batchRemove, reload: loadData, onSaved: onDictSaved });
+
+    /** 审批开关落库后即时重载菜单，避免用户以为要重启 */
+    function onDictSaved(r: DictRecord) { if (r.dickey !== 'approval_enabled') return; message.success('审批开关已即时生效，菜单已刷新'); reloadMenu?.(); }
 
     /** 表格列定义 */
     const columns: TableProps<DictRecord>['columns'] = [indexColumn(page, pageSize),
