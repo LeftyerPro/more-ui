@@ -3,5 +3,7 @@
 export * from './notify';
 export * from './page';
 export * from './transport';
+export * from './tokens';
 export * from './util';
 export * from './store/globalState';
+export { default as AppErrorBoundary } from './components/AppErrorBoundary';
