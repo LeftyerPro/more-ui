@@ -18,3 +18,7 @@ export { default as UserInfoPlugin, type UserInfoUser } from './components/UserI
 export { default as UpPwdPlugin, type UpPwdUser } from './components/UpPwdPlugin';
 export { default as CaptchaPlugin, type CaptchaHandle } from './components/CaptchaPlugin';
 export { default as ExportPlugin, type SaveFileBoxQuery, type ExportTexts } from './components/ExportPlugin';
+export * from './views/types';
+export { default as LogInfoView } from './views/setting/LogInfoView';
+export { default as DictInfoView } from './views/setting/DictInfoView';
+export { default as ActionInfoView } from './views/setting/ActionInfoView';
