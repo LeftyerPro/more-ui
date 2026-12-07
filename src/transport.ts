@@ -15,6 +15,20 @@ export interface MoreTransport {
     syncCurrentUserInfo: (model?: unknown) => Promise<APIResult>;
     /** 当前登录人按钮级授权 */
     getCurrentPermis: () => Promise<APIResult>;
+    /** 系统信息：产品名与当前版本 */
+    getSysInfo?: () => Promise<APIResult<{ productName?: string; currentVersion?: string }>>;
+    /** 检查最新版本 */
+    checkLatestVersion?: () => Promise<APIResult<{ hasUpdate?: boolean; currentVersion?: string; latestVersion?: string }>>;
+    /** 窗口控制，桌面端实现 min/max/close，Web 端不实现 */
+    boxControl?: (cmd: string) => Promise<void>;
+    /** 设置窗口标题 */
+    setWindowTitle?: (title: string) => Promise<void>;
+    /** 按模块重建种子数据 */
+    resetModules?: (modules: string[]) => Promise<APIResult>;
+    /** 修改密码 */
+    upPwd?: (userId: string, oldPwd: string, newPwd: string) => Promise<APIResult>;
+    /** 上传头像，返回新的头像文件名 */
+    upAvatar?: (userId: string, fileData: string, ext: string) => Promise<APIResult>;
     /** 读取令牌，桌面端可不实现 */
     getToken?: () => Promise<string | null>;
     /** 写入令牌，桌面端可不实现 */
