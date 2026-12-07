@@ -1,6 +1,6 @@
 {
   "name": "@more/ui",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "more 系列前端共享 UI 与页面基座",
   "type": "module",
   "files": [

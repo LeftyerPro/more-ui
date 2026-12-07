@@ -195,7 +195,7 @@ const parseBinary = (raw: unknown): Uint8Array => {
 const uint8ToBlob = (data: Uint8Array, mime: string): Blob => new Blob([data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer], { type: mime });
 
 /** 触发浏览器下载 Blob */
-const downloadBlob = (blob: Blob, fileName: string): void => { const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = fileName; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), DOWNLOAD_REVOKE_DELAY_MS); };
+export const downloadBlob = (blob: Blob, fileName: string): void => { const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = fileName; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), DOWNLOAD_REVOKE_DELAY_MS); };
 
 /** 调用导出接口 */
 const doExport = async (format: ExportFormat, title: string, columns: ExportColumn[], rows: ExportRow[], exportFn?: ExportFn): Promise<void> => { if (!exportFn) throw new Error('exportFn 未提供'); const res = await exportFn({ format, title, columns, rows, sheet: DEFAULT_SHEET }); if (res?.code !== 1 || !res?.data) throw new Error(res?.message ?? '导出失败'); const { data, mimeType, fileName } = res.data; downloadBlob(uint8ToBlob(parseBinary(data), mimeType ?? 'application/octet-stream'), fileName ?? `${title}.${format}`); };
