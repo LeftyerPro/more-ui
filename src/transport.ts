@@ -11,6 +11,14 @@ export interface MoreTransport {
     getFeatureFlags: () => Promise<APIResult>;
     /** 头像原始返回 */
     getAvatarRaw: (filename: string) => Promise<APIResult>;
+    /** 同步当前用户信息 */
+    syncCurrentUserInfo: (model?: unknown) => Promise<APIResult>;
+    /** 当前登录人按钮级授权 */
+    getCurrentPermis: () => Promise<APIResult>;
+    /** 读取令牌，桌面端可不实现 */
+    getToken?: () => Promise<string | null>;
+    /** 写入令牌，桌面端可不实现 */
+    setToken?: (token: string | null) => Promise<void>;
 }
 
 let current: MoreTransport | undefined;
