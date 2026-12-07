@@ -22,3 +22,6 @@ export * from './views/types';
 export { default as LogInfoView } from './views/setting/LogInfoView';
 export { default as DictInfoView } from './views/setting/DictInfoView';
 export { default as ActionInfoView } from './views/setting/ActionInfoView';
+export { default as ApprovalFlowView } from './views/approval/ApprovalFlowView';
+export { default as ApprovalTaskView } from './views/approval/ApprovalTaskView';
+export { default as ApprovalRecordView } from './views/approval/ApprovalRecordView';
