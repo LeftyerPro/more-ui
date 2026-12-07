@@ -1,7 +1,9 @@
 /** util.ts 共享核心工具：菜单树、头像、图标、常量 by:Leftyer dt:2024-08-06 */
 
-import { createElement, type CSSProperties, type ElementType, type ReactNode } from 'react';
+import { createElement, type CSSProperties, type ElementType, type MouseEvent, type MouseEventHandler, type ReactNode } from 'react';
 import { Modal, Tag, type TablePaginationConfig, type TableProps } from 'antd';
+import { MinusSquareOutlined, PlusSquareOutlined } from '@ant-design/icons';
+import { ViewStyle } from './styles';
 import { transport } from './transport';
 
 /** ===================== 1. 领域模型 ===================== */
@@ -343,3 +345,51 @@ export const buildTreeByParent = <T extends { id: string; parentId?: string }>(l
 
 /** 平铺转树 */
 export const buildTreeData = <T extends { id: string; parentId?: string }>(list: T[]): (T & { children?: T[] })[] => { const { roots, childrenOf } = groupByParent(list); const build = (items: T[]): (T & { children?: T[] })[] => items.map(item => { const kids = childrenOf.get(item.id); return kids ? { ...item, children: build(kids) } : { ...item }; }); return build(roots); };
+
+/** ===================== 9. 设置模块模型 ===================== */
+
+/** 组织记录 */
+export interface OrgRecord { id: string; parentId?: string; orgCode?: string; orgName?: string; orgLevel?: number; sortOrder?: number; ctime?: string; remark?: string; }
+
+/** 组织树节点 */
+export type OrgTreeNode = OrgRecord & { children?: OrgTreeNode[] };
+
+/** 菜单记录（分类） */
+export interface CategoryRecord { id: string; parentId?: string; title?: string; icon?: string; tag?: string; remark?: string; categoryType?: number; categoryStatus?: number; sortOrder?: number; ctime?: string; }
+
+/** 菜单树节点 */
+export type MenuTreeNode = CategoryRecord & { children?: MenuTreeNode[] };
+
+/** 角色记录 */
+export interface RoleRecord { id: string; roleCode?: string; roleName?: string; sortOrder?: number; ctime?: string; remark?: string; }
+
+/** 权限位 */
+export interface PermisAction { id: string; actCode?: string; actName?: string; bitFlag: number; }
+
+/** 角色权限行 */
+export interface RolePermisRecord { id?: string; roleId?: string; menuId?: string; resourceType?: number; actionId?: string; dataScope?: number; extensions?: string; }
+
+/** 用户记录 */
+export interface UserRecord { id: string; accountNo?: string; wkNo?: string; phone?: string; accountPwd?: string; avatar?: string; accountType?: number; isActive?: number; remark?: string; ctime?: string; utime?: string; protected?: boolean; IgnoreRoot?: boolean; orgList?: unknown[]; }
+
+/** 用户编辑表单值 */
+export interface UserFormValues { accountNo: string; wkNo?: string; phone: string; password?: string; accountType: number; isActive: number; remark?: string; }
+
+/** 用户组织角色关联项 */
+export interface UserOrgRoleRecord { id?: string; userId?: string; orgId?: string; roleId?: string; orgName?: string; roleName?: string; }
+
+/** 权限树节点 */
+export interface PermTreeNode { key: string; title: string; isMenu: boolean; sortOrder: number; menuType?: number; menuId?: string; action?: PermisAction; children?: PermTreeNode[]; }
+
+/** ===================== 10. 表格展开图标 ===================== */
+
+/** 表格通用展开图标属性 */
+interface ExpandIconProps<T> { expanded: boolean; record?: T; onClick?: MouseEventHandler<HTMLElement>; }
+
+/** 渲染通用表格展开图标 */
+export const renderExpandIcon = <T extends { children?: T[] }>(props: ExpandIconProps<T>) => {
+    const { expanded, record, onClick } = props;
+    if (!record?.children?.length) return null;
+    const Icon = expanded ? MinusSquareOutlined : PlusSquareOutlined;
+    return createElement('span', { onClick: (e: MouseEvent<HTMLElement>) => { e.stopPropagation(); onClick?.(e); }, style: ViewStyle.expandWrap }, createElement(Icon, { style: ViewStyle.treeIcon }));
+};
