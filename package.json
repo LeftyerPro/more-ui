@@ -1,6 +1,6 @@
 {
   "name": "@leftyer/ui",
-  "version": "0.8.8",
+  "version": "0.8.9",
   "description": "more 系列前端共享 UI 与页面基座",
   "author": "leftyer",
   "repository": {
@@ -50,5 +50,8 @@
     "typescript": "latest",
     "typescript-eslint": "8.75.0",
     "zustand": "latest"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

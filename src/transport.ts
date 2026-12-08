@@ -29,9 +29,9 @@ export interface MoreTransport {
     upPwd?: (userId: string, oldPwd: string, newPwd: string) => Promise<APIResult>;
     /** 上传头像，返回新的头像文件名 */
     upAvatar?: (userId: string, fileData: string, ext: string) => Promise<APIResult>;
-    /** 读取令牌，桌面端可不实现 */
+    /** 读取令牌，仅 HTTP 宿主实现；桌面端不注册即视为无令牌 */
     getToken?: () => Promise<string | null>;
-    /** 写入令牌，桌面端可不实现 */
+    /** 写入令牌，仅 HTTP 宿主实现；桌面端不注册即忽略 */
     setToken?: (token: string | null) => Promise<void>;
 }
 
