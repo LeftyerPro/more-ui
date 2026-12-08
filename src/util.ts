@@ -346,19 +346,22 @@ export const buildTreeByParent = <T extends { id: string; parentId?: string }>(l
 /** 平铺转树 */
 export const buildTreeData = <T extends { id: string; parentId?: string }>(list: T[]): (T & { children?: T[] })[] => { const { roots, childrenOf } = groupByParent(list); const build = (items: T[]): (T & { children?: T[] })[] => items.map(item => { const kids = childrenOf.get(item.id); return kids ? { ...item, children: build(kids) } : { ...item }; }); return build(roots); };
 
+/** 同构树节点：children 递归为同一形态 */
+export type WithChildren<T> = T & { children?: WithChildren<T>[] };
+
 /** ===================== 9. 设置模块模型 ===================== */
 
 /** 组织记录 */
 export interface OrgRecord { id: string; parentId?: string; orgCode?: string; orgName?: string; orgLevel?: number; sortOrder?: number; ctime?: string; remark?: string; }
 
 /** 组织树节点 */
-export type OrgTreeNode = OrgRecord & { children?: OrgTreeNode[] };
+export type OrgTreeNode = WithChildren<OrgRecord>;
 
 /** 菜单记录（分类） */
 export interface CategoryRecord { id: string; parentId?: string; title?: string; icon?: string; tag?: string; remark?: string; categoryType?: number; categoryStatus?: number; sortOrder?: number; ctime?: string; }
 
 /** 菜单树节点 */
-export type MenuTreeNode = CategoryRecord & { children?: MenuTreeNode[] };
+export type MenuTreeNode = WithChildren<CategoryRecord>;
 
 /** 角色记录 */
 export interface RoleRecord { id: string; roleCode?: string; roleName?: string; sortOrder?: number; ctime?: string; remark?: string; }
