@@ -1,4 +1,4 @@
-# @more/ui
+# @leftyer/ui
 
 more 系列（more-web / more-empty / more-daily）共用的前端 UI 基座，单一真源。
 
@@ -9,24 +9,22 @@ more 系列（more-web / more-empty / more-daily）共用的前端 UI 基座，�
 
 ## 用法
 
-各端以本地 tarball 引入，不锁版本号：
+三端直接引用公共 registry 上的最新版本，不再使用本地 tarball：
 
 ```json
 {
   "dependencies": {
-    "@more/ui": "file:vendor/more-ui-0.1.0.tgz"
+    "@leftyer/ui": "latest"
   }
 }
 ```
 
-## 出包
+## 发版
 
-```powershell
-npm install
-npm run pack:local
-Copy-Item pack\more-ui-0.1.0.tgz ..\more-web\frontend\vendor\ -Force
-Copy-Item pack\more-ui-0.1.0.tgz ..\more-empty\frontend\vendor\ -Force
-Copy-Item pack\more-ui-0.1.0.tgz ..\more-daily\frontend\vendor\ -Force
-```
+1. 修改 `package.json` 的 `version`
+2. 提交并推送 `master`
+3. 打 tag 并推送：`git tag -a vX.Y.Z -m "..."` + `git push github vX.Y.Z`
 
-改完包必须重新 `pack:local` 并覆盖三端 `vendor/`，否则各端仍在用旧实现——`tools/check-sync.ps1` 会校验 tarball 与 `node_modules` 内版本一致。
+`v*` tag 会触发 `.github/workflows/publish.yml`，由 GitHub Actions 通过 OIDC 可信发布直接发到 npm，附 Sigstore provenance。全程不需要 token，也不需要先 `npm pack` 再覆盖各端 `vendor/`。
+
+`tools/check-sync.ps1` 的第 [4] 组校验三端 `@leftyer/ui` 声明为 `latest` 且一致。
