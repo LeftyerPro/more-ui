@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { Layout, Row, Col, Button, Space, Modal, Avatar, Dropdown, Select, Typography } from 'antd';
 import { MinusOutlined, BorderOutlined, CloseOutlined, MoreOutlined, KeyOutlined, UserOutlined, LogoutOutlined, CloudDownloadOutlined, ReloadOutlined } from '@ant-design/icons';
 import { ViewStyle } from '../../styles';
-import { PLACEHOLDER, getAvatar, type CurrentOrg } from '../../util';
+import { PLACEHOLDER, type CurrentOrg } from '../../util';
 import { failToast, toastCode } from '../../notify';
 import { transport } from '../../transport';
 import { useAvatar, useCurrentOrg } from '../../store/globalState';

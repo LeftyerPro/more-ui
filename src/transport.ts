@@ -42,6 +42,3 @@ export const configureTransport = (impl: MoreTransport): void => { current = imp
 
 /** 取传输实现，未注册即抛错，避免静默空数据 */
 export const transport = (): MoreTransport => { if (!current) throw new Error('[more-ui] 未注册 MoreTransport，启动时请调用 configureTransport'); return current; };
-
-/** 是否已注册 */
-export const hasTransport = (): boolean => current !== undefined;

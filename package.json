@@ -27,23 +27,28 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "lint": "eslint src --max-warnings 0",
     "pack:local": "npm run build && npm pack"
   },
   "peerDependencies": {
     "@ant-design/icons": "latest",
     "@types/react": "latest",
     "antd": "latest",
-    "react": "latest",
     "localforage": "latest",
+    "react": "latest",
     "zustand": "latest"
   },
   "devDependencies": {
     "@ant-design/icons": "latest",
+    "@eslint/js": "10.0.1",
     "@types/react": "latest",
     "antd": "latest",
+    "eslint": "10.16.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "localforage": "latest",
     "react": "latest",
     "typescript": "latest",
-    "localforage": "latest",
+    "typescript-eslint": "8.75.0",
     "zustand": "latest"
   }
 }
