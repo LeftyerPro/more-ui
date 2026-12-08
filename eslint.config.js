@@ -1,4 +1,4 @@
-/** eslint.config.js 共享库静态检查：TS 推荐规则 + React Hook 规则 by:Leftyer dt:2026-12-08 */
+/** eslint.config.js 共享库静态检查：TS 推荐规则 + React Hook 规则 by:Leftyer dt:2024-08-06 */
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
