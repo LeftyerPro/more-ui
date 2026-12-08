@@ -1,10 +1,11 @@
 /** util.ts 共享核心工具：菜单树、头像、图标、常量 by:Leftyer dt:2024-08-06 */
 
 import { createElement, type CSSProperties, type ElementType, type MouseEvent, type MouseEventHandler, type ReactNode } from 'react';
-import { Modal, Tag, type TablePaginationConfig, type TableProps } from 'antd';
+import { Modal, Tag, message, type TablePaginationConfig, type TableProps } from 'antd';
 import { MinusSquareOutlined, PlusSquareOutlined } from '@ant-design/icons';
 import { ViewStyle } from './styles';
-import { transport } from './transport';
+import { transport, type APIResult } from './transport';
+import { errMsg } from './notify';
 
 /** ===================== 1. 领域模型 ===================== */
 
@@ -55,13 +56,17 @@ const MENU_STATUS_DISABLED = 2;
 export const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /** 字符串取值 */
-const asString = (value: unknown): string => (typeof value === 'string' ? value : '');
+export const asString = (value: unknown): string => (typeof value === 'string' ? value : '');
 
 /** 数字字段取值 */
-const asNumber = (value: unknown): number => (typeof value === 'number' && Number.isFinite(value) ? value : 0);
+export const asNumber = (value: unknown): number => (typeof value === 'number' && Number.isFinite(value) ? value : 0);
 
 /** 数组取值 */
-const asArray = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
+export const asArray = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
+
+/** 字符串数组收窄 */
+export const toStrings = (value: unknown): string[] => asArray(value).filter((item): item is string => typeof item === 'string');
+
 
 /** 按名称取图标 */
 export const resolveIcon = (icons: Record<string, unknown>, name?: string, style?: CSSProperties): ReactNode => name && icons[name] ? createElement(icons[name] as ElementType<{ style?: CSSProperties }>, { style }) : null;
@@ -396,3 +401,32 @@ export const renderExpandIcon = <T extends { children?: T[] }>(props: ExpandIcon
     const Icon = expanded ? MinusSquareOutlined : PlusSquareOutlined;
     return createElement('span', { onClick: (e: MouseEvent<HTMLElement>) => { e.stopPropagation(); onClick?.(e); }, style: ViewStyle.expandWrap }, createElement(Icon, { style: ViewStyle.treeIcon }));
 };
+/** ===================== 11. 通用基础工具 ===================== */
+
+
+/** 字节数转可读单位 */
+export const formatBytes = (size: number): string => { if (size <= 0) return '0 B'; const units = ['B', 'KB', 'MB', 'GB', 'TB']; const index = Math.min(Math.floor(Math.log(size) / Math.log(1024)), units.length - 1); return `${(size / 1024 ** index).toFixed(index === 0 ? 0 : 2)} ${units[index]}`; };
+
+/** 数值补零 */
+export const pad2 = (value: number): string => String(value).padStart(2, '0');
+
+/** 占用百分比 */
+export const percentOf = (used: number, total: number): number => (total > 0 ? Math.min(100, Math.round((used / total) * 100)) : 0);
+
+/** MB 转 GB 文本 */
+export const gbText = (mb: number): string => `${(mb / 1024).toFixed(1)} GB`;
+
+/** 文本另存为本地文件 */
+export const downloadText = (text: string, fileName: string, mime = 'text/plain;charset=utf-8'): void => downloadBlob(new Blob([text], { type: mime }), fileName);
+
+/** document.execCommand 签名，TypeScript DOM 库不再声明 */
+type ExecCommandFn = (commandId: string, showUI?: boolean, value?: string) => boolean;
+
+/** 剪贴板兜底：老浏览器用 execCommand */
+const fallbackCopy = (text: string, done: () => void): boolean => { const area = document.createElement('textarea'); area.value = text; area.readOnly = true; document.body.appendChild(area); area.select(); const ok = (document as unknown as { execCommand: ExecCommandFn }).execCommand('copy'); area.remove(); if (ok) done(); return ok; };
+
+/** 复制文本到剪贴板 */
+export const copyText = async (text: string, tip = '已复制到剪贴板'): Promise<void> => { const done = () => message.success(tip); const ok = navigator.clipboard?.writeText ? await navigator.clipboard.writeText(text).then(() => true).catch(() => false) : false; if (ok) { done(); return; } if (!fallbackCopy(text, done)) message.error('复制失败，请手动选择文本'); };
+
+/** 统一调用包装：失败统一提示并返回空 */
+export const callService = async (invoke: () => Promise<APIResult>): Promise<unknown> => { try { const res = await invoke(); if (res?.code !== 1) { message.error(res?.message || '操作失败'); return null; } return res.data; } catch (error) { message.error(errMsg(error)); return null; } };

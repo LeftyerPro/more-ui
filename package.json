@@ -1,6 +1,6 @@
 {
   "name": "@leftyer/ui",
-  "version": "0.8.10",
+  "version": "0.8.11",
   "description": "more 系列前端共享 UI 与页面基座",
   "author": "leftyer",
   "repository": {
@@ -39,17 +39,17 @@
     "zustand": "latest"
   },
   "devDependencies": {
-    "@ant-design/icons": "latest",
+    "@ant-design/icons": "6.3.4",
     "@eslint/js": "10.0.1",
-    "@types/react": "latest",
-    "antd": "latest",
+    "@types/react": "19.3.3",
+    "antd": "6.7.2",
     "eslint": "10.16.0",
     "eslint-plugin-react-hooks": "7.1.1",
-    "localforage": "latest",
-    "react": "latest",
-    "typescript": "latest",
-    "typescript-eslint": "8.75.0",
-    "zustand": "latest"
+    "localforage": "1.10.0",
+    "react": "19.3.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "zustand": "5.1.0"
   },
   "engines": {
     "node": ">=22"

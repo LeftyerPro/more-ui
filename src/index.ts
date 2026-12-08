@@ -3,6 +3,7 @@
 export * from './notify';
 export * from './page';
 export * from './transport';
+export * from './httpTransport';
 export * from './tokens';
 export * from './styles';
 export * from './util';

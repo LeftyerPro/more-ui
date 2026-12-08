@@ -9,9 +9,6 @@ export type PermisCheck = (menuTag: string, actionCode: string) => boolean;
 /** 服务端返回结构 */
 export interface ViewApiResult<T = unknown> { code?: number; message?: string; data?: T; }
 
-/** 分页数据 */
-export interface PageResult<T> { list?: T[]; total?: number; }
-
 /** 列表页接口集 */
 export interface ListPageApi<T, Q> {
     /** 分页查询，返回体由页面用 resData 解析 */
