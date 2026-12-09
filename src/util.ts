@@ -126,8 +126,8 @@ export const formatDateTime = (value?: string | null): string => value?.replace(
 /** 读取文件为 base64 */
 export const readFileAsBase64 = (file: File): Promise<string> => new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(typeof reader.result === 'string' ? (reader.result.split(',')[1] ?? '') : ''); reader.onerror = () => reject(new Error('文件读取失败')); reader.readAsDataURL(file); });
 
-/** 头像大小上限：5MB */
-export const MAX_AVATAR_SIZE = 5 * 1024 * 1024;
+/** 头像大小上限：2MB，与后端 morekit.AvatarMaxBytes 保持同一档 by:Leftyer dt:2024-08-06 */
+export const MAX_AVATAR_SIZE = 2 * 1024 * 1024;
 
 /** 支持的头像扩展名 */
 export const AVATAR_ALLOWED_EXTS: readonly string[] = ['.png', '.jpg', '.jpeg', '.gif', '.webp'];
