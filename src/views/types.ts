@@ -249,10 +249,10 @@ export interface RoleInfoViewProps extends ExportApiSet {
     getActionList: () => Promise<ViewApiResult>;
     /** 角色已有权限 */
     getPermisList: (roleId: string) => Promise<ViewApiResult>;
-    /** 清空角色权限 */
-    clearPermis: (roleId: string) => Promise<ViewApiResult>;
-    /** 批量写入角色权限 */
-    batchAddPermis: (items: RolePermisRecord[]) => Promise<ViewApiResult>;
+    /** @deprecated 两步写入会留下中间态，已由 replacePermis 单事务替代，下一大版本移除 */
+    clearPermis?: (roleId: string) => Promise<ViewApiResult>;
+    /** @deprecated 两步写入会留下中间态，已由 replacePermis 单事务替代，下一大版本移除 */
+    batchAddPermis?: (items: RolePermisRecord[]) => Promise<ViewApiResult>;
     /** 单事务整体替换角色权限，保存矩阵的唯一入口 */
     replacePermis: (roleId: string, items: RolePermisRecord[]) => Promise<ViewApiResult>;
     /** 全部组织，用于自定义数据范围 */
