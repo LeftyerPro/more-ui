@@ -35,7 +35,7 @@ const buildRolePermis = (roleId: string, patch: Partial<RolePermisRecord>): Role
 const parseActionKey = (key: Key): { menuId: string; actionId: string } | null => { const str = key.toString(); if (!str.startsWith('a:')) return null; const parts = str.split(':'); if (parts.length !== 3) return null; return { menuId: parts[1], actionId: parts[2] }; };
 
 /** 主组件 */
-export default function RoleInfoView({ can, accountType, getPage, getList, add, edit, remove, batchRemove, getCategoryList, getActionList, getPermisList, clearPermis, batchAddPermis, replacePermis, getOrgList, onPermisSaved, exportFn, exportAndSaveFn, saveFileBoxFn }: RoleInfoViewProps): ReactNode {
+export default function RoleInfoView({ can, accountType, getPage, getList, add, edit, remove, batchRemove, getCategoryList, getActionList, getPermisList, replacePermis, getOrgList, onPermisSaved, exportFn, exportAndSaveFn, saveFileBoxFn }: RoleInfoViewProps): ReactNode {
     const store = usePage<RoleRecord>();
 
     /** 是否超管账号 */
