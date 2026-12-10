@@ -42,13 +42,13 @@
     "@ant-design/icons": "6.3.4",
     "@eslint/js": "10.0.1",
     "@types/react": "19.3.3",
-    "antd": "6.7.2",
+    "antd": "6.7.3",
     "eslint": "10.16.0",
     "eslint-plugin-react-hooks": "7.1.1",
     "localforage": "1.10.0",
     "react": "19.3.1",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.74.0",
+    "typescript-eslint": "8.75.0",
     "zustand": "5.1.0"
   },
   "engines": {
