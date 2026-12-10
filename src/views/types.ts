@@ -253,6 +253,8 @@ export interface RoleInfoViewProps extends ExportApiSet {
     clearPermis: (roleId: string) => Promise<ViewApiResult>;
     /** 批量写入角色权限 */
     batchAddPermis: (items: RolePermisRecord[]) => Promise<ViewApiResult>;
+    /** 单事务整体替换角色权限，保存矩阵的唯一入口 */
+    replacePermis: (roleId: string, items: RolePermisRecord[]) => Promise<ViewApiResult>;
     /** 全部组织，用于自定义数据范围 */
     getOrgList: () => Promise<ViewApiResult>;
     /** 权限保存后的回调，用于刷新当前用户权限 */

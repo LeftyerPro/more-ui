@@ -17,9 +17,9 @@ stages:
       - step: build@nodejs
         name: package
         displayName: 类型检查与打包
-        nodeVersion: '22'
+        nodeVersion: '26'
         commands:
-          - npm install --no-audit --no-fund
+          - npm ci --no-audit --no-fund
           - npm run lint
           - npm run build
           - npm pack --dry-run

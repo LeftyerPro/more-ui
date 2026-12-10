@@ -2,5 +2,4 @@ node_modules/
 dist/
 *.tgz
 pack/
-package-lock.json
 Daily.txt

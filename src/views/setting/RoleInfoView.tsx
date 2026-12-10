@@ -35,7 +35,7 @@ const buildRolePermis = (roleId: string, patch: Partial<RolePermisRecord>): Role
 const parseActionKey = (key: Key): { menuId: string; actionId: string } | null => { const str = key.toString(); if (!str.startsWith('a:')) return null; const parts = str.split(':'); if (parts.length !== 3) return null; return { menuId: parts[1], actionId: parts[2] }; };
 
 /** 主组件 */
-export default function RoleInfoView({ can, accountType, getPage, getList, add, edit, remove, batchRemove, getCategoryList, getActionList, getPermisList, clearPermis, batchAddPermis, getOrgList, onPermisSaved, exportFn, exportAndSaveFn, saveFileBoxFn }: RoleInfoViewProps): ReactNode {
+export default function RoleInfoView({ can, accountType, getPage, getList, add, edit, remove, batchRemove, getCategoryList, getActionList, getPermisList, clearPermis, batchAddPermis, replacePermis, getOrgList, onPermisSaved, exportFn, exportAndSaveFn, saveFileBoxFn }: RoleInfoViewProps): ReactNode {
     const store = usePage<RoleRecord>();
 
     /** 是否超管账号 */
@@ -162,11 +162,7 @@ export default function RoleInfoView({ can, accountType, getPage, getList, add, 
         if (dataScope === DATA_SCOPE.CUSTOM && customDeptIds.length === 0) { message.error('自定义数据范围请至少选择一个部门'); return; }
         setPermissionLoading(true);
         const roleId = permissionRole.id;
-        let backup: RolePermisRecord[] = [];
-        let backupReady = false;
         try {
-            const backupRes = await getPermisList(roleId); if (backupRes?.code !== 1) throw new Error(backupRes?.message || '读取原权限失败'); backup = dtoRows<RolePermisRecord>(resData(backupRes)); backupReady = true;
-            const clearRes = await clearPermis(roleId); if (clearRes?.code !== 1) throw new Error(clearRes?.message || '清空权限失败');
             const items: RolePermisRecord[] = []; const menuIdSet = new Set<string>();
             checkedKeys.forEach(key => {
                 const parsed = parseActionKey(key); if (!parsed) return; const { menuId, actionId } = parsed; menuIdSet.add(menuId);
@@ -176,10 +172,10 @@ export default function RoleInfoView({ can, accountType, getPage, getList, add, 
             menuIdSet.forEach(menuId => items.push(buildRolePermis(roleId, { menuId, resourceType: RESOURCE_TYPE.MENU })));
 
             items.push(buildRolePermis(roleId, { resourceType: RESOURCE_TYPE.DATA, dataScope, extensions: dataScope === DATA_SCOPE.CUSTOM ? JSON.stringify(customDeptIds) : '' }));
-            const addRes = await batchAddPermis(items); if (addRes?.code !== 1) throw new Error(addRes?.message || '写入权限失败');
+            /** 单事务整体替换，前端不再清空后回补，避免中途失败把权限丢成中间态 by:Leftyer dt:2024-08-06 */
+            const res = await replacePermis(roleId, items); if (res?.code !== 1) throw new Error(res?.message || '保存权限失败');
             message.success('权限保存成功'); setPermissionVisible(false); onPermisSaved?.();
         } catch (e) {
-            if (backupReady) { try { await clearPermis(roleId); if (backup.length > 0) await batchAddPermis(backup); } catch (rollbackError) { console.error('回滚角色权限失败', rollbackError); } }
             failToast(e, '保存权限失败');
         } finally { setPermissionLoading(false); }
     };
