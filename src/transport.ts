@@ -1,10 +1,12 @@
 /** transport.ts 后端传输抽象：共享层只认接口，Web 走 HTTP、桌面走 Wails 绑定 by:Leftyer dt:2024-08-06 */
 
+import type { SysCategoryQuery } from './kitTypes.generated';
+
 /** 接口统一返回 */
 export interface APIResult<T = unknown> { code?: number; message?: string; data?: T }
 
-/** 菜单查询 */
-export interface MenuQuery { categoryType?: number; categoryStatus?: number; idIn?: string[]; roles?: string[] }
+/** 菜单查询：只暴露菜单页与权限树实际使用的过滤字段，角色权限一律取服务端快照，不接受前端传入 */
+export type MenuQuery = Pick<SysCategoryQuery, 'categoryType' | 'categoryStatus' | 'categoryTypeIn' | 'idIn'>;
 
 /** 后端传输契约，随共享层下移逐项扩 */
 export interface MoreTransport {

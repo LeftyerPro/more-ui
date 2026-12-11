@@ -123,8 +123,10 @@ export const MenuProvider = ({ children, roles }: MenuProviderProps) => {
 
     /** 拉取菜单并成树 */
     const loadMenu = useCallback(async (): Promise<MenuNode[] | undefined> => {
+        /** 菜单按服务端快照的角色下发，请求不传角色 id；roles 仅作为切换角色后重新拉取的触发条件 */
+        void roles;
         try {
-            const [res, flags] = await Promise.all([transport().getCategoryList({ roles: roles ?? undefined }), transport().getFeatureFlags()]);
+            const [res, flags] = await Promise.all([transport().getCategoryList(), transport().getFeatureFlags()]);
             if (res?.code !== 1) return undefined;
             /** 空数组即无授权菜单 */
             const tree = buildMenuTree(toMenuRecords(res.data));

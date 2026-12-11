@@ -87,16 +87,56 @@ export default function UserInfoView({ can, currentUserId, getPage, add, edit, r
     const avatarSrcCacheRef = useRef(new Map<string, string>());
 
     /** 读取头像 */
-    const resolveAvatar = async (path?: string): Promise<string> => { if (!path) return ''; const cached = avatarSrcCacheRef.current.get(path); if (cached !== undefined) return cached; const src = (await getAvatar(path)) || ''; avatarSrcCacheRef.current.set(path, src); return src; };
+    const resolveAvatar = async (path?: string): Promise<string> => {
+        if (!path) return '';
+        const cached = avatarSrcCacheRef.current.get(path);
+        if (cached !== undefined) return cached;
+        const src = (await getAvatar(path)) || '';
+        avatarSrcCacheRef.current.set(path, src);
+        return src;
+    };
 
     /** 头像上传 */
-    const handleAvatarUpload = async (file: File) => { if (!avatarUser) return; setAvatarUploading(true); try { const ext = avatarExt(file); const base64 = await readFileAsBase64(file); const res = await upAvatar(avatarUser.id, base64, ext); if (res?.code === 1 && typeof res.data === 'string' && res.data) { const path = res.data; avatarPathsRef.current.set(avatarUser.id, path); const url = await getAvatar(path); avatarSrcCacheRef.current.set(path, url || ''); setAvatarSrc(url || undefined); setData(prev => prev.map(u => (u.id === avatarUser.id ? { ...u, avatar: url || u.avatar } : u))); message.success('头像修改成功'); } else message.error(res?.message ?? '头像上传失败'); } catch (e) { failToast(e, '头像上传失败'); } finally { setAvatarUploading(false); } };
+    const handleAvatarUpload = async (file: File) => {
+        if (!avatarUser) return;
+        setAvatarUploading(true);
+        try {
+            const ext = avatarExt(file);
+            const base64 = await readFileAsBase64(file);
+            const res = await upAvatar(avatarUser.id, base64, ext);
+            if (res?.code === 1 && typeof res.data === 'string' && res.data) {
+                const path = res.data;
+                avatarPathsRef.current.set(avatarUser.id, path);
+                const url = await getAvatar(path);
+                avatarSrcCacheRef.current.set(path, url || '');
+                setAvatarSrc(url || undefined);
+                setData(prev => prev.map(u => (u.id === avatarUser.id ? { ...u, avatar: url || u.avatar } : u)));
+                message.success('头像修改成功');
+            } else message.error(res?.message ?? '头像上传失败');
+        } catch (e) {
+            failToast(e, '头像上传失败');
+        } finally {
+            setAvatarUploading(false);
+        }
+    };
 
     /** 构建查询条件 */
-    const buildQuery = useCallback((isExport = false): Record<string, unknown> => { const values = searchForm.getFieldsValue(); const keyword = (values.keyword || '').trim(); const base = { ...(values.statusFilter !== undefined && { isActive: values.statusFilter }), ...(values.roleFilter !== undefined && { accountType: values.roleFilter }), ...(keyword && { accountLike: keyword, phoneLike: keyword, wkNoLike: keyword }) }; return isExport ? base : { ...base, pageIndex: page, pageSize }; }, [page, pageSize, searchForm]);
+    const buildQuery = useCallback((isExport = false): Record<string, unknown> => {
+        const values = searchForm.getFieldsValue();
+        const keyword = (values.keyword || '').trim();
+        const base = { ...(values.statusFilter !== undefined && { isActive: values.statusFilter }), ...(values.roleFilter !== undefined && { accountType: values.roleFilter }), ...(keyword && { accountLike: keyword, phoneLike: keyword, wkNoLike: keyword }) };
+        return isExport ? base : { ...base, pageIndex: page, pageSize };
+    }, [page, pageSize, searchForm]);
 
     /** 加载列表 */
-    const loadData = useCallback(() => loadPage(async () => { const res = await getPage(buildQuery()); if (res?.code !== 1 || !res.data) { message.error(res?.message || '加载用户列表失败'); return undefined; } const payload = res.data as { list?: unknown; total?: number }; const list = dtoRows<UserRecord>(payload.list); avatarPathsRef.current = new Map(list.map(r => [r.id, r.avatar ?? ''])); return { total: payload.total, list: await Promise.all(list.map(async r => ({ ...r, avatar: await resolveAvatar(r.avatar) }))) }; }), [buildQuery, getPage, loadPage]);
+    const loadData = useCallback(() => loadPage(async () => {
+        const res = await getPage(buildQuery());
+        if (res?.code !== 1 || !res.data) { message.error(res?.message || '加载用户列表失败'); return undefined; }
+        const payload = res.data as { list?: unknown; total?: number };
+        const list = dtoRows<UserRecord>(payload.list);
+        avatarPathsRef.current = new Map(list.map(r => [r.id, r.avatar ?? '']));
+        return { total: payload.total, list: await Promise.all(list.map(async r => ({ ...r, avatar: await resolveAvatar(r.avatar) }))) };
+    }), [buildQuery, getPage, loadPage]);
 
     /** 分页变化时重新加载 */
     useEffect(() => void loadData(), [loadData]);
@@ -108,10 +148,36 @@ export default function UserInfoView({ can, currentUserId, getPage, add, edit, r
     const onReset = () => handleReset(loadData);
 
     /** 导出数据转换 */
-    const fetchExportData = async (): Promise<Record<string, unknown>[]> => { try { const res = await getPage(selectedRowKeys.length > 0 ? { idIn: selectedRowKeys.map(String) } : { ...buildQuery(true), pageIndex: 1, pageSize: EXPORT_PAGE_SIZE }); const payload = res?.code === 1 ? (res.data as { list?: unknown } | undefined) : undefined; const list = dtoRows<UserRecord>(payload?.list); return list.map(r => ({ accountNo: r.accountNo ?? '', wkNo: r.wkNo ?? '', phone: r.phone ?? '', accountType: DOMAIN_ENUMS.USER_ROLE_FULL[r.accountType ?? 0]?.text || PLACEHOLDER.EMPTY, isActive: DOMAIN_ENUMS.USER_STATUS[r.isActive ?? 0]?.text || PLACEHOLDER.EMPTY, ctime: formatDateTime(r.ctime), remark: r.remark ?? '' })); } catch (e) { failToast(e, '导出数据拉取失败'); return []; } };
+    const fetchExportData = async (): Promise<Record<string, unknown>[]> => {
+        try {
+            const res = await getPage(selectedRowKeys.length > 0 ? { idIn: selectedRowKeys.map(String) } : { ...buildQuery(true), pageIndex: 1, pageSize: EXPORT_PAGE_SIZE });
+            const payload = res?.code === 1 ? (res.data as { list?: unknown } | undefined) : undefined;
+            const list = dtoRows<UserRecord>(payload?.list);
+            return list.map(r => ({ accountNo: r.accountNo ?? '', wkNo: r.wkNo ?? '', phone: r.phone ?? '', accountType: DOMAIN_ENUMS.USER_ROLE_FULL[r.accountType ?? 0]?.text || PLACEHOLDER.EMPTY, isActive: DOMAIN_ENUMS.USER_STATUS[r.isActive ?? 0]?.text || PLACEHOLDER.EMPTY, ctime: formatDateTime(r.ctime), remark: r.remark ?? '' }));
+        } catch (e) {
+            failToast(e, '导出数据拉取失败');
+            return [];
+        }
+    };
 
     /** 提交新增/编辑 */
-    const handleSubmit = async () => { try { setSaving(true); const v: UserFormValues = await editForm.validateFields(); const dto: UserRecord = { id: isAdd ? '' : (modalRecord?.id ?? ''), accountNo: v.accountNo, wkNo: v.wkNo ?? '', phone: v.phone, accountPwd: v.password || '', avatar: isAdd ? '' : (avatarPathsRef.current.get(modalRecord?.id ?? '') ?? ''), accountType: v.accountType, isActive: v.isActive, remark: v.remark ?? '', ctime: modalRecord?.ctime ?? '', utime: modalRecord?.utime ?? '', IgnoreRoot: false, protected: modalRecord?.protected ?? false, orgList: [] }; const res = isAdd ? await add(dto) : await edit(dto); if (!toastCode(res, '保存成功', '保存失败')) return; closeModal(); void loadData(); if (isAdd) message.warning('账号已创建，请点【设组织】为其分配组织与角色，否则该账号无法登录'); } catch (e) { if (isFormValidateError(e)) return; failToast(e, '保存失败'); } finally { setSaving(false); } };
+    const handleSubmit = async () => {
+        try {
+            setSaving(true);
+            const v: UserFormValues = await editForm.validateFields();
+            const dto: UserRecord = { id: isAdd ? '' : (modalRecord?.id ?? ''), accountNo: v.accountNo, wkNo: v.wkNo ?? '', phone: v.phone, accountPwd: v.password || '', avatar: isAdd ? '' : (avatarPathsRef.current.get(modalRecord?.id ?? '') ?? ''), accountType: v.accountType, isActive: v.isActive, remark: v.remark ?? '', ctime: modalRecord?.ctime ?? '', utime: modalRecord?.utime ?? '', IgnoreRoot: false, protected: modalRecord?.protected ?? false, orgList: [] };
+            const res = isAdd ? await add(dto) : await edit(dto);
+            if (!toastCode(res, '保存成功', '保存失败')) return;
+            closeModal();
+            void loadData();
+            if (isAdd) message.warning('账号已创建，请点【设组织】为其分配组织与角色，否则该账号无法登录');
+        } catch (e) {
+            if (isFormValidateError(e)) return;
+            failToast(e, '保存失败');
+        } finally {
+            setSaving(false);
+        }
+    };
 
     /** 单删/批删公共实现 */
     const { handleDelete, handleBatchDelete } = useCrudActions(store, { remove, batchRemove, reload: loadData });
@@ -129,19 +195,79 @@ export default function UserInfoView({ can, currentUserId, getPage, add, edit, r
     const loadAllRoles = async () => { try { const res = await getRoleList(); setAllRoles(dtoRows<{ id: string; roleName?: string; roleCode?: string }>(resData(res))); } catch (e) { failToast(e, '加载角色失败'); setAllRoles([]); } };
 
     /** 打开组织设置弹窗 */
-    const showOrgSetting = async (record: UserRecord) => { const seq = ++orgSeqRef.current; setOrgModalUser(record); setOrgModalVisible(true); setOrgModalLoading(true); setTargetOrgKeys([]); setSelectedRoleIds([]); setOrgSearchText(''); try { const [res] = await Promise.all([getOrgRole(record.id), loadOrgTree(), loadAllRoles()]); if (seq !== orgSeqRef.current) return; const list = dtoRows<UserOrgRoleRecord>(resData(res)); setTargetOrgKeys(distinctOf(list, 'orgId')); setSelectedRoleIds(distinctOf(list, 'roleId')); } catch (e) { if (seq !== orgSeqRef.current) return; failToast(e, '加载用户组织角色失败'); } finally { if (seq === orgSeqRef.current) setOrgModalLoading(false); } };
+    const showOrgSetting = async (record: UserRecord) => {
+        const seq = ++orgSeqRef.current;
+        setOrgModalUser(record);
+        setOrgModalVisible(true);
+        setOrgModalLoading(true);
+        setTargetOrgKeys([]);
+        setSelectedRoleIds([]);
+        setOrgSearchText('');
+        try {
+            const [res] = await Promise.all([getOrgRole(record.id), loadOrgTree(), loadAllRoles()]);
+            if (seq !== orgSeqRef.current) return;
+            const list = dtoRows<UserOrgRoleRecord>(resData(res));
+            setTargetOrgKeys(distinctOf(list, 'orgId'));
+            setSelectedRoleIds(distinctOf(list, 'roleId'));
+        } catch (e) {
+            if (seq !== orgSeqRef.current) return;
+            failToast(e, '加载用户组织角色失败');
+        } finally {
+            if (seq === orgSeqRef.current) setOrgModalLoading(false);
+        }
+    };
 
     /** 保存组织角色绑定 */
-    const handleOrgSave = async () => { if (!orgModalUser) return; if (!targetOrgKeys.length || !selectedRoleIds.length) { message.warning('请至少选择一个组织和一个角色'); return; } setOrgModalLoading(true); try { const res = await bindOrgRoles(orgModalUser.id, targetOrgKeys, selectedRoleIds); if (res?.code === 1) { message.success(res?.message || '保存成功'); setOrgModalVisible(false); void loadData(); } else message.error(res?.message || '保存失败'); } catch (e) { failToast(e, '保存失败'); } finally { setOrgModalLoading(false); } };
+    const handleOrgSave = async () => {
+        if (!orgModalUser) return;
+        if (!targetOrgKeys.length || !selectedRoleIds.length) { message.warning('请至少选择一个组织和一个角色'); return; }
+        setOrgModalLoading(true);
+        try {
+            const res = await bindOrgRoles(orgModalUser.id, targetOrgKeys, selectedRoleIds);
+            if (res?.code === 1) { message.success(res?.message || '保存成功'); setOrgModalVisible(false); void loadData(); }
+            else message.error(res?.message || '保存失败');
+        } catch (e) {
+            failToast(e, '保存失败');
+        } finally {
+            setOrgModalLoading(false);
+        }
+    };
 
     /** 获取组织标题 */
-    const getOrgTitle = (key: string): string => { const find = (nodes: TreeOption[]): string => { for (const n of nodes) { if (n.key === key) return n.title; const r = n.children ? find(n.children) : ''; if (r) return r; } return ''; }; return find(orgTreeData); };
+    const getOrgTitle = (key: string): string => {
+        const find = (nodes: TreeOption[]): string => {
+            for (const n of nodes) {
+                if (n.key === key) return n.title;
+                const r = n.children ? find(n.children) : '';
+                if (r) return r;
+            }
+            return '';
+        };
+        return find(orgTreeData);
+    };
 
     /** 获取角色名称 */
     const getRoleName = (id: string): string => allRoles.find(r => r.id === id)?.roleName || id;
 
     /** 打开详情 */
-    const showDetail = async (record: UserRecord) => { const seq = ++detailSeqRef.current; openModal('detail', record); setDetailOrgs([]); setDetailRoles([]); try { const [res, orgRes, roleRes] = await Promise.all([getOrgRole(record.id), getOrgList(), getRoleList()]); const list = dtoRows<UserOrgRoleRecord>(resData(res)); if (seq !== detailSeqRef.current) return; const orgNames = new Map(dtoRows<{ id: string; orgName?: string }>(resData(orgRes)).map(o => [o.id, o.orgName])); const roleNames = new Map(dtoRows<{ id: string; roleName?: string }>(resData(roleRes)).map(r => [r.id, r.roleName])); setDetailOrgs(distinctOf(list, 'orgId').map(id => orgNames.get(id) || '').filter(Boolean)); setDetailRoles(distinctOf(list, 'roleId').map(id => roleNames.get(id) || '').filter(Boolean)); } catch (e) { if (seq !== detailSeqRef.current) return; failToast(e, '加载详情组织角色失败'); } };
+    const showDetail = async (record: UserRecord) => {
+        const seq = ++detailSeqRef.current;
+        openModal('detail', record);
+        setDetailOrgs([]);
+        setDetailRoles([]);
+        try {
+            const [res, orgRes, roleRes] = await Promise.all([getOrgRole(record.id), getOrgList(), getRoleList()]);
+            const list = dtoRows<UserOrgRoleRecord>(resData(res));
+            if (seq !== detailSeqRef.current) return;
+            const orgNames = new Map(dtoRows<{ id: string; orgName?: string }>(resData(orgRes)).map(o => [o.id, o.orgName]));
+            const roleNames = new Map(dtoRows<{ id: string; roleName?: string }>(resData(roleRes)).map(r => [r.id, r.roleName]));
+            setDetailOrgs(distinctOf(list, 'orgId').map(id => orgNames.get(id) || '').filter(Boolean));
+            setDetailRoles(distinctOf(list, 'roleId').map(id => roleNames.get(id) || '').filter(Boolean));
+        } catch (e) {
+            if (seq !== detailSeqRef.current) return;
+            failToast(e, '加载详情组织角色失败');
+        }
+    };
 
     /** 表格列定义 */
     const columns: TableProps<UserRecord>['columns'] = [indexColumn(page, pageSize),
@@ -199,7 +325,12 @@ export default function UserInfoView({ can, currentUserId, getPage, add, edit, r
             <div style={ViewStyle.avatarModalBody}>
                 <Row gutter={24} align="middle">
                     <Col span={10} style={ViewStyle.avatarPreviewCol}><div style={ViewStyle.avatarPreviewBox}><Avatar size={120} src={avatarSrc} icon={<UserOutlined />} style={ViewStyle.avatarBig(!!avatarSrc)} /></div>{avatarUser && (<div style={ViewStyle.avatarUserBox}><Text strong style={ViewStyle.avatarName}>{avatarUser.accountNo}</Text>{avatarUser.wkNo && (<div><Text type="secondary" style={ViewStyle.roleCode}>工号：{avatarUser.wkNo}</Text></div>)}</div>)}</Col>
-                    <Col span={14}><Upload showUploadList={false} accept={AVATAR_ACCEPT} beforeUpload={f => { const error = validateAvatar(f); if (error) { message.warning(error); return false; } void handleAvatarUpload(f); return false; }}><div onMouseEnter={() => setAvatarHover(true)} onMouseLeave={() => setAvatarHover(false)} style={ViewStyle.uploadZone(avatarHover)}><Spin spinning={avatarUploading}>{avatarUploading ? (<div><Text type="secondary">上传中...</Text></div>) : (<><CameraOutlined style={ViewStyle.uploadIcon} /><div><Text strong style={ViewStyle.uploadLink}>点击上传新头像</Text></div><div style={ViewStyle.uploadHint}><Text type="secondary" style={ViewStyle.roleCode}>支持 PNG / JPG / GIF / WebP<br />大小不超过 {MAX_AVATAR_SIZE / 1024 / 1024}MB</Text></div></>)}</Spin></div></Upload></Col>
+                    <Col span={14}><Upload showUploadList={false} accept={AVATAR_ACCEPT} beforeUpload={f => {
+                            const error = validateAvatar(f);
+                            if (error) { message.warning(error); return false; }
+                            void handleAvatarUpload(f);
+                            return false;
+                        }}><div onMouseEnter={() => setAvatarHover(true)} onMouseLeave={() => setAvatarHover(false)} style={ViewStyle.uploadZone(avatarHover)}><Spin spinning={avatarUploading}>{avatarUploading ? (<div><Text type="secondary">上传中...</Text></div>) : (<><CameraOutlined style={ViewStyle.uploadIcon} /><div><Text strong style={ViewStyle.uploadLink}>点击上传新头像</Text></div><div style={ViewStyle.uploadHint}><Text type="secondary" style={ViewStyle.roleCode}>支持 PNG / JPG / GIF / WebP<br />大小不超过 {MAX_AVATAR_SIZE / 1024 / 1024}MB</Text></div></>)}</Spin></div></Upload></Col>
                 </Row>
             </div>
         </Modal>

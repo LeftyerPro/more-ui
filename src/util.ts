@@ -76,12 +76,24 @@ export const toStrings = (value: unknown): string[] => asArray(value).filter((it
 export const resolveIcon = (icons: Record<string, unknown>, name?: string, style?: CSSProperties): ReactNode => name && icons[name] ? createElement(icons[name] as ElementType<{ style?: CSSProperties }>, { style }) : null;
 
 /** 读取头像 */
-export const getAvatar = async (avatarPath?: string): Promise<string | undefined> => { if (!avatarPath) return undefined; try { const res = await transport().getAvatarRaw(avatarPath); if (res?.code === 1 && typeof res.data === 'string') return res.data; } catch (e) { console.error('获取头像失败:', e); } return undefined; };
+export const getAvatar = async (avatarPath?: string): Promise<string | undefined> => {
+    if (!avatarPath) return undefined;
+    try {
+        const res = await transport().getAvatarRaw(avatarPath);
+        if (res?.code === 1 && typeof res.data === 'string') return res.data;
+    } catch (e) { console.error('获取头像失败:', e); }
+    return undefined;
+};
 
 /** ===================== 4. 菜单模型 ===================== */
 
 /** 单条记录收窄 */
-const toMenuRecord = (raw: unknown): MenuRecord | undefined => { if (!isRecord(raw)) return undefined; const id = asString(raw.id); const tag = asString(raw.tag); const title = asString(raw.title); if (!id || !tag || !title) return undefined; return { id, parentId: asString(raw.parentId), title, icon: asString(raw.icon), tag, remark: asString(raw.remark), categoryType: asNumber(raw.categoryType), categoryStatus: asNumber(raw.categoryStatus), sortOrder: asNumber(raw.sortOrder) }; };
+const toMenuRecord = (raw: unknown): MenuRecord | undefined => {
+    if (!isRecord(raw)) return undefined;
+    const id = asString(raw.id), tag = asString(raw.tag), title = asString(raw.title);
+    if (!id || !tag || !title) return undefined;
+    return { id, parentId: asString(raw.parentId), title, icon: asString(raw.icon), tag, remark: asString(raw.remark), categoryType: asNumber(raw.categoryType), categoryStatus: asNumber(raw.categoryStatus), sortOrder: asNumber(raw.sortOrder) };
+};
 
 /** 后端列表转记录数组 */
 export const toMenuRecords = (raw: unknown): MenuRecord[] => asArray(raw).map(toMenuRecord).filter((item): item is MenuRecord => item !== undefined);
@@ -96,7 +108,17 @@ const pruneDisabled = (nodes: MenuNode[]): MenuNode[] => { const kept = nodes.fi
 const sortMenuNodes = (nodes: MenuNode[]): MenuNode[] => { nodes.sort((a, b) => a.sortOrder - b.sortOrder); nodes.forEach(node => { node.children = sortMenuNodes(node.children); }); return nodes; };
 
 /** 记录 → 菜单树 */
-export const buildMenuTree = (records: MenuRecord[]): MenuNode[] => { const nodes = new Map<string, MenuNode>(); records.forEach(record => nodes.set(record.id, toMenuNode(record))); const roots: MenuNode[] = []; nodes.forEach(node => { const parent = node.parentId ? nodes.get(node.parentId) : undefined; if (parent) parent.children.push(node); else roots.push(node); }); return sortMenuNodes(pruneDisabled(roots)); };
+export const buildMenuTree = (records: MenuRecord[]): MenuNode[] => {
+    const nodes = new Map<string, MenuNode>();
+    records.forEach(record => nodes.set(record.id, toMenuNode(record)));
+    const roots: MenuNode[] = [];
+    nodes.forEach(node => {
+        const parent = node.parentId ? nodes.get(node.parentId) : undefined;
+        if (parent) parent.children.push(node);
+        else roots.push(node);
+    });
+    return sortMenuNodes(pruneDisabled(roots));
+};
 
 /** 剔除审批菜单 */
 export const pruneApproval = (nodes: MenuNode[]): MenuNode[] => nodes.filter(node => !APPROVAL_TAGS.includes(node.tag)).map(node => ({ ...node, children: pruneApproval(node.children) }));
@@ -128,7 +150,12 @@ export const renderTag = (map: Record<number, TagItem>, value?: number, fallback
 export const formatDateTime = (value?: string | null): string => value?.replace('T', ' ').slice(0, 19) ?? '';
 
 /** 读取文件为 base64 */
-export const readFileAsBase64 = (file: File): Promise<string> => new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(typeof reader.result === 'string' ? (reader.result.split(',')[1] ?? '') : ''); reader.onerror = () => reject(new Error('文件读取失败')); reader.readAsDataURL(file); });
+export const readFileAsBase64 = (file: File): Promise<string> => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(typeof reader.result === 'string' ? (reader.result.split(',')[1] ?? '') : '');
+    reader.onerror = () => reject(new Error('文件读取失败'));
+    reader.readAsDataURL(file);
+});
 
 /** 头像大小上限：2MB，与后端 morekit.AvatarMaxBytes 保持同一档 by:Leftyer dt:2024-08-06 */
 export const MAX_AVATAR_SIZE = 2 * 1024 * 1024;
@@ -143,7 +170,12 @@ export const AVATAR_ACCEPT = AVATAR_ALLOWED_EXTS.join(',');
 export const avatarExt = (file: File): string => '.' + (file.name.split('.').pop() || '').toLowerCase();
 
 /** 校验头像文件 */
-export const validateAvatar = (file: File): string | null => { const ext = avatarExt(file); if (!AVATAR_ALLOWED_EXTS.includes(ext)) return '仅支持 png/jpg/jpeg/gif/webp'; if (file.size > MAX_AVATAR_SIZE) return `不能超过 ${MAX_AVATAR_SIZE / 1024 / 1024}MB`; return null; };
+export const validateAvatar = (file: File): string | null => {
+    const ext = avatarExt(file);
+    if (!AVATAR_ALLOWED_EXTS.includes(ext)) return '仅支持 png/jpg/jpeg/gif/webp';
+    if (file.size > MAX_AVATAR_SIZE) return `不能超过 ${MAX_AVATAR_SIZE / 1024 / 1024}MB`;
+    return null;
+};
 
 /** ===================== 6. 导出 ===================== */
 
@@ -206,17 +238,35 @@ const parseBinary = (raw: unknown): Uint8Array => {
 const uint8ToBlob = (data: Uint8Array, mime: string): Blob => new Blob([data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer], { type: mime });
 
 /** 触发浏览器下载 Blob */
-export const downloadBlob = (blob: Blob, fileName: string): void => { const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = fileName; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), DOWNLOAD_REVOKE_DELAY_MS); };
+export const downloadBlob = (blob: Blob, fileName: string): void => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), DOWNLOAD_REVOKE_DELAY_MS);
+};
 
 /** 调用导出接口 */
-const doExport = async (format: ExportFormat, title: string, columns: ExportColumn[], rows: ExportRow[], exportFn?: ExportFn): Promise<void> => { if (!exportFn) throw new Error('exportFn 未提供'); const res = await exportFn({ format, title, columns, rows, sheet: DEFAULT_SHEET }); if (res?.code !== 1 || !res?.data) throw new Error(res?.message ?? '导出失败'); const { data, mimeType, fileName } = res.data; downloadBlob(uint8ToBlob(parseBinary(data), mimeType ?? 'application/octet-stream'), fileName ?? `${title}.${format}`); };
+const doExport = async (format: ExportFormat, title: string, columns: ExportColumn[], rows: ExportRow[], exportFn?: ExportFn): Promise<void> => {
+    if (!exportFn) throw new Error('exportFn 未提供');
+    const res = await exportFn({ format, title, columns, rows, sheet: DEFAULT_SHEET });
+    if (res?.code !== 1 || !res?.data) throw new Error(res?.message ?? '导出失败');
+    const { data, mimeType, fileName } = res.data;
+    downloadBlob(uint8ToBlob(parseBinary(data), mimeType ?? 'application/octet-stream'), fileName ?? `${title}.${format}`);
+};
 
 /** 通用数据导出工具 */
 export const exportUtility = {
     /** 直接下载 */
     exportToFile: ({ format, title, columns, rows, exportFn }: ExportBaseParam & { exportFn?: ExportFn }): Promise<void> => doExport(format, title, columns, rows, exportFn),
     /** 保存到指定路径 */
-    exportAndSave: async (param: ExportSaveParam): Promise<{ ok: boolean; path?: string; message?: string }> => { const res = await param.exportAndSaveFn({ format: param.format, title: param.title, columns: param.columns, rows: param.rows, sheet: DEFAULT_SHEET }, param.destPath); return { ok: res?.code === 1, path: res?.data?.path, message: res?.message }; }
+    exportAndSave: async (param: ExportSaveParam): Promise<{ ok: boolean; path?: string; message?: string }> => {
+        const res = await param.exportAndSaveFn({ format: param.format, title: param.title, columns: param.columns, rows: param.rows, sheet: DEFAULT_SHEET }, param.destPath);
+        return { ok: res?.code === 1, path: res?.data?.path, message: res?.message };
+    }
 };
 
 /** ===================== 7. 验证码 ===================== */
@@ -238,7 +288,30 @@ export const captchaUtil = {
     /** 随机生成验证码文本 */
     genText(length = 4): string { return Array.from({ length }, () => CAPTCHA_POOL[rand(CAPTCHA_POOL.length)]).join(''); },
     /** 在 Canvas 上绘制验证码 */
-    draw(canvas: HTMLCanvasElement | null, text: string): void { const ctx = canvas?.getContext('2d'); if (!canvas || !ctx) return; const { width, height } = canvas; ctx.clearRect(0, 0, width, height); ctx.fillStyle = '#f2f4f8'; ctx.fillRect(0, 0, width, height); [...text].forEach((char, i) => { ctx.save(); ctx.font = `${DRAW.fontSizeBase + rand(DRAW.fontSizeJitter)}px Arial`; ctx.fillStyle = `hsl(${rand(360)}, ${DRAW.saturation}, ${DRAW.lightness})`; ctx.translate(DRAW.xBase + i * DRAW.xStep + randFloat(DRAW.xJitter), height / 2 + 6 + randFloat(DRAW.yJitter)); ctx.rotate((Math.random() - 0.5) * DRAW.rotateJitter); ctx.fillText(char, 0, 0); ctx.restore(); }); for (let i = 0; i < DRAW.noiseLines; i++) { ctx.strokeStyle = `rgba(${rand(DRAW.noiseMax)},${rand(DRAW.noiseMax)},${rand(DRAW.noiseMax)},${DRAW.noiseAlpha})`; ctx.beginPath(); ctx.moveTo(randFloat(width), randFloat(height)); ctx.lineTo(randFloat(width), randFloat(height)); ctx.stroke(); } }
+    draw(canvas: HTMLCanvasElement | null, text: string): void {
+        const ctx = canvas?.getContext('2d');
+        if (!canvas || !ctx) return;
+        const { width, height } = canvas;
+        ctx.clearRect(0, 0, width, height);
+        ctx.fillStyle = '#f2f4f8';
+        ctx.fillRect(0, 0, width, height);
+        [...text].forEach((char, i) => {
+            ctx.save();
+            ctx.font = `${DRAW.fontSizeBase + rand(DRAW.fontSizeJitter)}px Arial`;
+            ctx.fillStyle = `hsl(${rand(360)}, ${DRAW.saturation}, ${DRAW.lightness})`;
+            ctx.translate(DRAW.xBase + i * DRAW.xStep + randFloat(DRAW.xJitter), height / 2 + 6 + randFloat(DRAW.yJitter));
+            ctx.rotate((Math.random() - 0.5) * DRAW.rotateJitter);
+            ctx.fillText(char, 0, 0);
+            ctx.restore();
+        });
+        for (let i = 0; i < DRAW.noiseLines; i++) {
+            ctx.strokeStyle = `rgba(${rand(DRAW.noiseMax)},${rand(DRAW.noiseMax)},${rand(DRAW.noiseMax)},${DRAW.noiseAlpha})`;
+            ctx.beginPath();
+            ctx.moveTo(randFloat(width), randFloat(height));
+            ctx.lineTo(randFloat(width), randFloat(height));
+            ctx.stroke();
+        }
+    }
 };
 
 /** ===================== 8. 领域映射与表格工具 ===================== */
@@ -345,15 +418,37 @@ export const collectVisibleIds = <T extends { id: string; parentId?: string }>(a
 const groupByParent = <T extends { id: string; parentId?: string }>(list: T[]): { roots: T[]; childrenOf: Map<string, T[]> } => {
     const byId = new Map<string, T>(), childrenOf = new Map<string, T[]>(), roots: T[] = [];
     list.forEach(item => byId.set(item.id, item));
-    list.forEach(item => { const parent = item.parentId ? byId.get(item.parentId) : undefined; if (!parent) { roots.push(item); return; } const bucket = childrenOf.get(parent.id); if (bucket) bucket.push(item); else childrenOf.set(parent.id, [item]); });
+    list.forEach(item => {
+        const parent = item.parentId ? byId.get(item.parentId) : undefined;
+        if (!parent) { roots.push(item); return; }
+        const bucket = childrenOf.get(parent.id);
+        if (bucket) bucket.push(item);
+        else childrenOf.set(parent.id, [item]);
+    });
     return { roots, childrenOf };
 };
 
 /** 按 parentId 成树 */
-export const buildTreeByParent = <T extends { id: string; parentId?: string }>(list: T[], toOption: (item: T) => TreeOption): TreeOption[] => { const { roots, childrenOf } = groupByParent(list); const build = (items: T[]): TreeOption[] => items.map(item => { const node = toOption(item); const kids = childrenOf.get(item.id); if (kids) node.children = build(kids); return node; }); return build(roots); };
+export const buildTreeByParent = <T extends { id: string; parentId?: string }>(list: T[], toOption: (item: T) => TreeOption): TreeOption[] => {
+    const { roots, childrenOf } = groupByParent(list);
+    const build = (items: T[]): TreeOption[] => items.map(item => {
+        const node = toOption(item);
+        const kids = childrenOf.get(item.id);
+        if (kids) node.children = build(kids);
+        return node;
+    });
+    return build(roots);
+};
 
 /** 平铺转树 */
-export const buildTreeData = <T extends { id: string; parentId?: string }>(list: T[]): (T & { children?: T[] })[] => { const { roots, childrenOf } = groupByParent(list); const build = (items: T[]): (T & { children?: T[] })[] => items.map(item => { const kids = childrenOf.get(item.id); return kids ? { ...item, children: build(kids) } : { ...item }; }); return build(roots); };
+export const buildTreeData = <T extends { id: string; parentId?: string }>(list: T[]): (T & { children?: T[] })[] => {
+    const { roots, childrenOf } = groupByParent(list);
+    const build = (items: T[]): (T & { children?: T[] })[] => items.map(item => {
+        const kids = childrenOf.get(item.id);
+        return kids ? { ...item, children: build(kids) } : { ...item };
+    });
+    return build(roots);
+};
 
 /** 同构树节点：children 递归为同一形态 */
 export type WithChildren<T> = T & { children?: WithChildren<T>[] };
@@ -410,7 +505,12 @@ export const renderExpandIcon = <T extends { children?: T[] }>(props: ExpandIcon
 
 
 /** 字节数转可读单位 */
-export const formatBytes = (size: number): string => { if (size <= 0) return '0 B'; const units = ['B', 'KB', 'MB', 'GB', 'TB']; const index = Math.min(Math.floor(Math.log(size) / Math.log(1024)), units.length - 1); return `${(size / 1024 ** index).toFixed(index === 0 ? 0 : 2)} ${units[index]}`; };
+export const formatBytes = (size: number): string => {
+    if (size <= 0) return '0 B';
+    const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+    const index = Math.min(Math.floor(Math.log(size) / Math.log(1024)), units.length - 1);
+    return `${(size / 1024 ** index).toFixed(index === 0 ? 0 : 2)} ${units[index]}`;
+};
 
 /** 数值补零 */
 export const pad2 = (value: number): string => String(value).padStart(2, '0');
@@ -428,10 +528,34 @@ export const downloadText = (text: string, fileName: string, mime = 'text/plain;
 type ExecCommandFn = (commandId: string, showUI?: boolean, value?: string) => boolean;
 
 /** 剪贴板兜底：老浏览器用 execCommand */
-const fallbackCopy = (text: string, done: () => void): boolean => { const area = document.createElement('textarea'); area.value = text; area.readOnly = true; document.body.appendChild(area); area.select(); const ok = (document as unknown as { execCommand: ExecCommandFn }).execCommand('copy'); area.remove(); if (ok) done(); return ok; };
+const fallbackCopy = (text: string, done: () => void): boolean => {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.readOnly = true;
+    document.body.appendChild(area);
+    area.select();
+    const ok = (document as unknown as { execCommand: ExecCommandFn }).execCommand('copy');
+    area.remove();
+    if (ok) done();
+    return ok;
+};
 
 /** 复制文本到剪贴板 */
-export const copyText = async (text: string, tip = '已复制到剪贴板'): Promise<void> => { const done = () => message.success(tip); const ok = navigator.clipboard?.writeText ? await navigator.clipboard.writeText(text).then(() => true).catch(() => false) : false; if (ok) { done(); return; } if (!fallbackCopy(text, done)) message.error('复制失败，请手动选择文本'); };
+export const copyText = async (text: string, tip = '已复制到剪贴板'): Promise<void> => {
+    const done = () => message.success(tip);
+    const ok = navigator.clipboard?.writeText ? await navigator.clipboard.writeText(text).then(() => true).catch(() => false) : false;
+    if (ok) { done(); return; }
+    if (!fallbackCopy(text, done)) message.error('复制失败，请手动选择文本');
+};
 
 /** 统一调用包装：失败统一提示并返回空 */
-export const callService = async (invoke: () => Promise<APIResult>): Promise<unknown> => { try { const res = await invoke(); if (res?.code !== 1) { message.error(res?.message || '操作失败'); return null; } return res.data; } catch (error) { message.error(errMsg(error)); return null; } };
+export const callService = async (invoke: () => Promise<APIResult>): Promise<unknown> => {
+    try {
+        const res = await invoke();
+        if (res?.code !== 1) { message.error(res?.message || '操作失败'); return null; }
+        return res.data;
+    } catch (error) {
+        message.error(errMsg(error));
+        return null;
+    }
+};

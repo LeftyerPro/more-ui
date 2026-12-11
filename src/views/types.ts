@@ -246,7 +246,7 @@ export interface RoleInfoViewProps extends ExportApiSet {
     /** 批量删除 */
     batchRemove: (ids: string[]) => Promise<ViewApiResult>;
     /** 菜单分类，用于构建权限树，需支持按类型过滤 */
-    getCategoryList: (query?: Record<string, unknown>) => Promise<ViewApiResult>;
+    getCategoryList: (query?: MenuQuery) => Promise<ViewApiResult>;
     /** 全部权限位 */
     getActionList: () => Promise<ViewApiResult>;
     /** 角色已有权限 */
