@@ -2,12 +2,13 @@
 
 import type { ExportApiResult, ExportRequest, TagItem, CategoryRecord, OrgRecord, RoleRecord, RolePermisRecord, UserRecord } from '../util';
 import type { SaveFileBoxQuery } from '../components/ExportPlugin';
+import type { APIResult } from '../transport';
 
 /** 按钮级授权判定 */
 export type PermisCheck = (menuTag: string, actionCode: string) => boolean;
 
-/** 服务端返回结构 */
-export interface ViewApiResult<T = unknown> { code?: number; message?: string; data?: T; }
+/** 服务端返回结构：与 transport 同源，不再重复定义 */
+export type ViewApiResult<T = unknown> = APIResult<T>;
 
 /** 列表页接口集 */
 export interface ListPageApi<T, Q> {
