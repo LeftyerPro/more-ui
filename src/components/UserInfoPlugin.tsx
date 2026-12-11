@@ -10,7 +10,7 @@ import { useAvatar } from '../store/globalState';
 import { transport } from '../transport';
 
 /** 个人信息用户契约 */
-export interface UserInfoUser { id?: string; accountNo?: string; phone?: string; wkNo?: string; avatar?: string; accountType?: number; isActive?: number; ctime?: string; utime?: string; orgNames?: string[] | null; roleNames?: string[] | null; remark?: string | null; }
+export interface UserInfoUser { id?: string; accountNo?: string; phone?: string; wkNo?: string; avatar?: string; accountType?: number; isActive?: number; ctime?: string; utime?: string; orgNames?: string[]; roleNames?: string[]; remark?: string; }
 
 /** 个人信息弹窗参数 */
 interface UserInfoPluginProps {

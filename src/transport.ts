@@ -3,10 +3,13 @@
 /** 接口统一返回 */
 export interface APIResult<T = unknown> { code?: number; message?: string; data?: T }
 
+/** 菜单查询 */
+export interface MenuQuery { categoryType?: number; categoryStatus?: number; idIn?: string[]; roles?: string[] }
+
 /** 后端传输契约，随共享层下移逐项扩 */
 export interface MoreTransport {
     /** 分类/菜单列表 */
-    getCategoryList: (query?: Record<string, unknown>) => Promise<APIResult>;
+    getCategoryList: (query?: MenuQuery) => Promise<APIResult>;
     /** 功能开关 */
     getFeatureFlags: () => Promise<APIResult>;
     /** 头像原始返回 */

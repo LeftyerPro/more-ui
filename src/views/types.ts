@@ -1,8 +1,9 @@
 /** types.ts 页面下沉所需的宿主契约 by:Leftyer dt:2024-08-06 */
 
-import type { ExportApiResult, ExportRequest, TagItem, CategoryRecord, OrgRecord, RoleRecord, RolePermisRecord, UserRecord } from '../util';
+import type { ExportApiResult, ExportRequest, TagItem, CategoryRecord, OrgRecord, RoleRecord, RolePermisRecord, UserRecord, Rec } from '../util';
+import type { BizApprovalDto as KitBizApprovalDto, BizApprovalFlowDto as KitBizApprovalFlowDto, BizApprovalFlowNodeDto as KitBizApprovalFlowNodeDto, BizApprovalFlowQuery as KitBizApprovalFlowQuery, BizApprovalQuery as KitBizApprovalQuery, BizApprovalRecordDto as KitBizApprovalRecordDto, BizApprovalRecordQuery as KitBizApprovalRecordQuery, BizApprovalTaskDto as KitBizApprovalTaskDto, BizApprovalTaskQuery as KitBizApprovalTaskQuery, SysActionDto as KitSysActionDto, SysActionQuery as KitSysActionQuery, SysDictDto as KitSysDictDto, SysDictQuery as KitSysDictQuery, SysLogDto as KitSysLogDto, SysLogQuery as KitSysLogQuery, SysOrgQuery as KitSysOrgQuery, SysRoleQuery as KitSysRoleQuery, SysUserQuery as KitSysUserQuery } from '../kitTypes.generated';
 import type { SaveFileBoxQuery } from '../components/ExportPlugin';
-import type { APIResult } from '../transport';
+import type { APIResult, MenuQuery } from '../transport';
 
 /** 按钮级授权判定 */
 export type PermisCheck = (menuTag: string, actionCode: string) => boolean;
@@ -37,10 +38,10 @@ export interface ExportApiSet {
 }
 
 /** 日志记录 */
-export interface LogRecord { id: string; logTitle?: string; logDescription?: string; operatorInfo?: { accountNo?: string } | null; logLevel?: number; logType?: number; ctime?: string; remark?: string; }
+export type LogRecord = Rec<KitSysLogDto, 'id' | 'logTitle' | 'logDescription' | 'operatorInfo' | 'logLevel' | 'logType' | 'ctime' | 'remark'>;
 
 /** 日志查询 */
-export interface LogQuery { keyword?: string; logLevel?: number; logType?: number; ctimeStart?: string; ctimeEnd?: string; pageIndex?: number; pageSize?: number; idIn?: string[]; }
+export type LogQuery = Pick<KitSysLogQuery, 'keyword' | 'logLevel' | 'logType' | 'ctimeStart' | 'ctimeEnd' | 'pageIndex' | 'pageSize' | 'idIn'>;
 
 /** 日志页参数 */
 export interface LogInfoViewProps extends ListPageApi<LogRecord, LogQuery>, ExportApiSet {
@@ -49,10 +50,10 @@ export interface LogInfoViewProps extends ListPageApi<LogRecord, LogQuery>, Expo
 }
 
 /** 字典记录 */
-export interface DictRecord { id: string; dickey?: string; dicVal?: string; dicType?: number; sortOrder?: number; ctime?: string; remark?: string; }
+export type DictRecord = Rec<KitSysDictDto, 'id' | 'dickey' | 'dicVal' | 'dicType' | 'sortOrder' | 'ctime' | 'remark'>;
 
 /** 字典查询 */
-export interface DictQuery { dickeyLike?: string; dicValLike?: string; dicType?: number; pageIndex?: number; pageSize?: number; idIn?: string[]; }
+export type DictQuery = Pick<KitSysDictQuery, 'dickeyLike' | 'dicValLike' | 'dicType' | 'pageIndex' | 'pageSize' | 'idIn'>;
 
 /** 字典页参数 */
 export interface DictInfoViewProps extends ListPageApi<DictRecord, DictQuery>, ExportApiSet {
@@ -65,10 +66,10 @@ export interface DictInfoViewProps extends ListPageApi<DictRecord, DictQuery>, E
 }
 
 /** 操作/权限位记录 */
-export interface ActionRecord { id: string; actCode?: string; actName?: string; resourceType?: number; bitFlag?: number; groupType?: number; sortOrder?: number; ctime?: string; remark?: string; }
+export type ActionRecord = Rec<KitSysActionDto, 'id' | 'actCode' | 'actName' | 'resourceType' | 'bitFlag' | 'groupType' | 'sortOrder' | 'ctime' | 'remark'>;
 
 /** 操作/权限位查询 */
-export interface ActionQuery { actNameLike?: string; actCodeLike?: string; resourceType?: number; groupType?: number; pageIndex?: number; pageSize?: number; idIn?: string[]; }
+export type ActionQuery = Pick<KitSysActionQuery, 'actNameLike' | 'actCodeLike' | 'resourceType' | 'groupType' | 'pageIndex' | 'pageSize' | 'idIn'>;
 
 /** 操作/权限位页参数 */
 export interface ActionInfoViewProps extends ListPageApi<ActionRecord, ActionQuery>, ExportApiSet {
@@ -80,10 +81,10 @@ export interface ActionInfoViewProps extends ListPageApi<ActionRecord, ActionQue
     edit: (dto: ActionRecord) => Promise<ViewApiResult>;
 }
 /** 审批记录 */
-export interface ApprovalRecord { id: string; bizId?: string; approver?: string; approvalAction?: number; approvalStatus?: number; approvalComment?: string; ctime?: string; }
+export type ApprovalRecord = Rec<KitBizApprovalRecordDto, 'id' | 'bizId' | 'approver' | 'approvalAction' | 'approvalStatus' | 'approvalComment' | 'ctime'>;
 
 /** 审批记录查询 */
-export interface ApprovalRecordQuery { bizIdLike?: string; approvalAction?: number; pageIndex?: number; pageSize?: number; }
+export type ApprovalRecordQuery = Pick<KitBizApprovalRecordQuery, 'bizIdLike' | 'approvalAction' | 'pageIndex' | 'pageSize'>;
 
 /** 审批记录页参数 */
 export interface ApprovalRecordViewProps {
@@ -94,13 +95,13 @@ export interface ApprovalRecordViewProps {
 }
 
 /** 审批链 */
-export interface ApprovalFlow { id: string; flowName?: string; bizType?: number; orgId?: string; ctime?: string; }
+export type ApprovalFlow = Rec<KitBizApprovalFlowDto, 'id' | 'flowName' | 'bizType' | 'orgId' | 'ctime'>;
 
 /** 审批节点 */
-export interface ApprovalFlowNode { id?: string; flowId?: string; nodeName?: string; nodeType?: number; approverType?: number; orgIds?: string; userIds?: string; }
+export type ApprovalFlowNode = Partial<Pick<KitBizApprovalFlowNodeDto, 'id' | 'flowId' | 'nodeName' | 'nodeType' | 'approverType' | 'orgIds' | 'userIds'>>;
 
 /** 审批链查询 */
-export interface ApprovalFlowQuery { flowNameLike?: string; bizType?: number; pageIndex?: number; pageSize?: number; }
+export type ApprovalFlowQuery = Pick<KitBizApprovalFlowQuery, 'flowNameLike' | 'bizType' | 'pageIndex' | 'pageSize'>;
 
 /** 下拉项 */
 export interface SelectOption { value: string; label: string; }
@@ -124,16 +125,16 @@ export interface ApprovalFlowViewProps {
 }
 
 /** 待办任务 */
-export interface ApprovalTask { id: string; bizId?: string; approvalStatus?: number; taskStatus?: number; ctime?: string; taskDoneTime?: string; }
+export type ApprovalTask = Rec<KitBizApprovalTaskDto, 'id' | 'bizId' | 'approvalStatus' | 'taskStatus' | 'ctime' | 'taskDoneTime'>;
 
 /** 待办查询 */
-export interface ApprovalTaskQuery { bizIdLike?: string; taskStatus?: number; pageIndex?: number; pageSize?: number; }
+export type ApprovalTaskQuery = Pick<KitBizApprovalTaskQuery, 'bizIdLike' | 'taskStatus' | 'pageIndex' | 'pageSize'>;
 
 /** 审批实例 */
-export interface ApprovalBiz { id: string; bizId?: string; approvalType?: number; approvalStatus?: number; ctime?: string; }
+export type ApprovalBiz = Rec<KitBizApprovalDto, 'id' | 'bizId' | 'approvalType' | 'approvalStatus' | 'ctime'>;
 
 /** 审批实例查询 */
-export interface ApprovalBizQuery { operator?: string; pageIndex?: number; pageSize?: number; }
+export type ApprovalBizQuery = Pick<KitBizApprovalQuery, 'operator' | 'pageIndex' | 'pageSize'>;
 
 /** 待办页参数 */
 export interface ApprovalTaskViewProps {
@@ -153,7 +154,7 @@ export interface ApprovalTaskViewProps {
     withdraw: (bizId: string, comment: string) => Promise<ViewApiResult>;
 }
 /** 组织查询 */
-export interface OrgQuery { idIn?: string[]; }
+export type OrgQuery = Pick<KitSysOrgQuery, 'idIn'>;
 
 /** 组织页参数 */
 export interface OrgInfoViewProps extends ExportApiSet {
@@ -171,8 +172,8 @@ export interface OrgInfoViewProps extends ExportApiSet {
     batchRemove: (ids: string[]) => Promise<ViewApiResult>;
 }
 
-/** 菜单查询 */
-export interface MenuQuery { categoryType?: number; categoryStatus?: number; idIn?: string[]; }
+/** 菜单查询，已在传输层定义，此处再导出保持既有引用 */
+export type { MenuQuery };
 
 /** 菜单页参数 */
 export interface MenuInfoViewProps extends ExportApiSet {
@@ -192,8 +193,8 @@ export interface MenuInfoViewProps extends ExportApiSet {
     batchRemove: (ids: string[]) => Promise<ViewApiResult>;
 }
 
-/** 用户查询 */
-export interface UserQuery { keyword?: string; accountLike?: string; phoneLike?: string; wkNoLike?: string; isActive?: number; accountType?: number; pageIndex?: number; pageSize?: number; idIn?: string[]; }
+/** 用户查询，keyword 为视图侧全字段模糊检索，后端 Dto 无此字段故单独补 */
+export type UserQuery = Pick<KitSysUserQuery, 'accountLike' | 'phoneLike' | 'wkNoLike' | 'isActive' | 'accountType' | 'pageIndex' | 'pageSize' | 'idIn'> & { keyword?: string };
 
 /** 用户页参数 */
 export interface UserInfoViewProps extends ExportApiSet {
@@ -224,7 +225,7 @@ export interface UserInfoViewProps extends ExportApiSet {
 }
 
 /** 角色查询 */
-export interface RoleQuery { roleNameLike?: string; roleCodeLike?: string; pageIndex?: number; pageSize?: number; idIn?: string[]; }
+export type RoleQuery = Pick<KitSysRoleQuery, 'roleNameLike' | 'roleCodeLike' | 'pageIndex' | 'pageSize' | 'idIn'>;
 
 /** 角色页参数 */
 export interface RoleInfoViewProps extends ExportApiSet {
@@ -250,10 +251,6 @@ export interface RoleInfoViewProps extends ExportApiSet {
     getActionList: () => Promise<ViewApiResult>;
     /** 角色已有权限 */
     getPermisList: (roleId: string) => Promise<ViewApiResult>;
-    /** @deprecated 两步写入会留下中间态，已由 replacePermis 单事务替代，下一大版本移除 */
-    clearPermis?: (roleId: string) => Promise<ViewApiResult>;
-    /** @deprecated 两步写入会留下中间态，已由 replacePermis 单事务替代，下一大版本移除 */
-    batchAddPermis?: (items: RolePermisRecord[]) => Promise<ViewApiResult>;
     /** 单事务整体替换角色权限，保存矩阵的唯一入口 */
     replacePermis: (roleId: string, items: RolePermisRecord[]) => Promise<ViewApiResult>;
     /** 全部组织，用于自定义数据范围 */

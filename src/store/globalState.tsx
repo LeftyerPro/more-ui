@@ -124,7 +124,7 @@ export const MenuProvider = ({ children, roles }: MenuProviderProps) => {
     /** 拉取菜单并成树 */
     const loadMenu = useCallback(async (): Promise<MenuNode[] | undefined> => {
         try {
-            const [res, flags] = await Promise.all([transport().getCategoryList({ roles }), transport().getFeatureFlags()]);
+            const [res, flags] = await Promise.all([transport().getCategoryList({ roles: roles ?? undefined }), transport().getFeatureFlags()]);
             if (res?.code !== 1) return undefined;
             /** 空数组即无授权菜单 */
             const tree = buildMenuTree(toMenuRecords(res.data));

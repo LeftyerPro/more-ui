@@ -8,14 +8,14 @@ import { PLACEHOLDER, type CurrentOrg } from '../../util';
 import { failToast, toastCode } from '../../notify';
 import { transport } from '../../transport';
 import { useAvatar, useCurrentOrg } from '../../store/globalState';
-import UserInfoPlugin from '../UserInfoPlugin';
+import UserInfoPlugin, { type UserInfoUser } from '../UserInfoPlugin';
 import UpPwdPlugin from '../UpPwdPlugin';
 import UpgradeVersionPlugin from '../UpgradeVersionPlugin';
 
 const { Header } = Layout; const { Text } = Typography;
 
-/** 顶部布局用户契约 */
-export interface HeaderUser { id?: string; accountNo?: string; phone?: string; wkNo?: string; avatar?: string; orgList?: CurrentOrg[] | null; }
+/** 顶部布局用户契约：复用个人信息契约 */
+export type HeaderUser = Pick<UserInfoUser, 'id' | 'accountNo' | 'phone' | 'wkNo' | 'avatar'> & { orgList?: CurrentOrg[] | null };
 
 /** 顶部布局参数 */
 interface HeaderLayoutProps {

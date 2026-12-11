@@ -8,9 +8,10 @@ import { failToast, isFormValidateError } from '../notify';
 import { ViewStyle } from '../styles';
 import { useAvatar } from '../store/globalState';
 import { transport } from '../transport';
+import type { UserInfoUser } from './UserInfoPlugin';
 
-/** 修改密码用户契约 */
-export interface UpPwdUser { id?: string; accountNo?: string; wkNo?: string; avatar?: string; }
+/** 修改密码用户契约：复用个人信息契约 */
+export type UpPwdUser = Pick<UserInfoUser, 'id' | 'accountNo' | 'wkNo' | 'avatar'>;
 
 /** 修改密码弹窗参数 */
 interface UpPwdPluginProps {

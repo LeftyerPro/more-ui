@@ -7,6 +7,7 @@ export * from './httpTransport';
 export * from './tokens';
 export * from './styles';
 export * from './util';
+export * from './kitTypes.generated';
 export * from './pageUtil';
 export * from './store/globalState';
 export * from './store/auth';

@@ -6,6 +6,10 @@ import { MinusSquareOutlined, PlusSquareOutlined } from '@ant-design/icons';
 import { ViewStyle } from './styles';
 import { transport, type APIResult } from './transport';
 import { errMsg } from './notify';
+import type { SysActionDto as KitSysActionDto, SysCategoryDto as KitSysCategoryDto, SysOrgDto as KitSysOrgDto, SysRoleDto as KitSysRoleDto, SysRolePermisDto as KitSysRolePermisDto, SysUserDto as KitSysUserDto, SysUserOrgRoleDto as KitSysUserOrgRoleDto } from './kitTypes.generated';
+
+/** 视图投影：id 必填，其余字段可选 */
+export type Rec<T, K extends keyof T> = Pick<T, Extract<K, 'id'>> & Partial<Pick<T, Exclude<K, 'id'>>>;
 
 /** ===================== 1. 领域模型 ===================== */
 
@@ -15,8 +19,8 @@ export interface GlobalTabItem { key: string; label: string; iconName?: string; 
 /** 当前组织 */
 export interface CurrentOrg { orgId: string; orgName: string; }
 
-/** 后端菜单记录 */
-export interface MenuRecord { id: string; parentId: string; title: string; icon: string; tag: string; remark: string; categoryType: number; categoryStatus: number; sortOrder: number; }
+/** 后端菜单记录，字段全部必填，供菜单树直接消费 */
+export type MenuRecord = Pick<KitSysCategoryDto, 'id' | 'parentId' | 'title' | 'icon' | 'tag' | 'remark' | 'categoryType' | 'categoryStatus' | 'sortOrder'>;
 
 /** UI 菜单节点 */
 export interface MenuNode extends MenuRecord { children: MenuNode[]; }
@@ -357,34 +361,35 @@ export type WithChildren<T> = T & { children?: WithChildren<T>[] };
 /** ===================== 9. 设置模块模型 ===================== */
 
 /** 组织记录 */
-export interface OrgRecord { id: string; parentId?: string; orgCode?: string; orgName?: string; orgLevel?: number; sortOrder?: number; ctime?: string; remark?: string; }
+/** 组织记录 */
+export type OrgRecord = Rec<KitSysOrgDto, 'id' | 'parentId' | 'orgCode' | 'orgName' | 'orgLevel' | 'sortOrder' | 'ctime' | 'remark'>;
 
 /** 组织树节点 */
 export type OrgTreeNode = WithChildren<OrgRecord>;
 
-/** 菜单记录（分类） */
-export interface CategoryRecord { id: string; parentId?: string; title?: string; icon?: string; tag?: string; remark?: string; categoryType?: number; categoryStatus?: number; sortOrder?: number; ctime?: string; }
+/** 菜单记录（分类），表单与列表用可选投影 */
+export type CategoryRecord = Rec<KitSysCategoryDto, 'id' | 'parentId' | 'title' | 'icon' | 'tag' | 'remark' | 'categoryType' | 'categoryStatus' | 'sortOrder' | 'ctime'>;
 
 /** 菜单树节点 */
 export type MenuTreeNode = WithChildren<CategoryRecord>;
 
 /** 角色记录 */
-export interface RoleRecord { id: string; roleCode?: string; roleName?: string; sortOrder?: number; ctime?: string; remark?: string; }
+export type RoleRecord = Rec<KitSysRoleDto, 'id' | 'roleCode' | 'roleName' | 'sortOrder' | 'ctime' | 'remark'>;
 
-/** 权限位 */
-export interface PermisAction { id: string; actCode?: string; actName?: string; bitFlag: number; }
+/** 权限位，位值参与排序故保持必填 */
+export type PermisAction = Pick<KitSysActionDto, 'id' | 'bitFlag'> & Partial<Pick<KitSysActionDto, 'actCode' | 'actName'>>;
 
 /** 角色权限行 */
-export interface RolePermisRecord { id?: string; roleId?: string; menuId?: string; resourceType?: number; actionId?: string; dataScope?: number; extensions?: string; }
+export type RolePermisRecord = Partial<Pick<KitSysRolePermisDto, 'id' | 'roleId' | 'menuId' | 'resourceType' | 'actionId' | 'dataScope' | 'extensions'>>;
 
 /** 用户记录 */
-export interface UserRecord { id: string; accountNo?: string; wkNo?: string; phone?: string; accountPwd?: string; avatar?: string; accountType?: number; isActive?: number; remark?: string; ctime?: string; utime?: string; protected?: boolean; IgnoreRoot?: boolean; orgList?: unknown[]; }
+export type UserRecord = Rec<KitSysUserDto, 'id' | 'accountNo' | 'wkNo' | 'phone' | 'accountPwd' | 'avatar' | 'accountType' | 'isActive' | 'remark' | 'ctime' | 'utime' | 'protected' | 'IgnoreRoot' | 'orgList'>;
 
 /** 用户编辑表单值 */
 export interface UserFormValues { accountNo: string; wkNo?: string; phone: string; password?: string; accountType: number; isActive: number; remark?: string; }
 
 /** 用户组织角色关联项 */
-export interface UserOrgRoleRecord { id?: string; userId?: string; orgId?: string; roleId?: string; orgName?: string; roleName?: string; }
+export type UserOrgRoleRecord = Partial<Pick<KitSysUserOrgRoleDto, 'id' | 'userId' | 'orgId' | 'roleId'>> & { orgName?: string; roleName?: string };
 
 /** 权限树节点 */
 export interface PermTreeNode { key: string; title: string; isMenu: boolean; sortOrder: number; menuType?: number; menuId?: string; action?: PermisAction; children?: PermTreeNode[]; }
