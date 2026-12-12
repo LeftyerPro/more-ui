@@ -1,8 +1,8 @@
 /** globalState.tsx 全局状态：页签、组织、头像、菜单 by:Leftyer dt:2024-08-06 */
 
 import { createContext, useCallback, useContext, useEffect, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
-import { transport } from '../transport';
-import { getAvatar, buildMenuTree, toMenuRecords, pruneApproval, isRecord, type CurrentOrg, type GlobalTabItem, type MenuNode } from '../util';
+import { transport } from '../transport.js';
+import { getAvatar, buildMenuTree, toMenuRecords, pruneApproval, isRecord, type CurrentOrg, type GlobalTabItem, type MenuNode } from '../util.js';
 
 /** ===================== 1. 页签 ===================== */
 

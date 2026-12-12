@@ -1,8 +1,8 @@
 /** CaptchaPlugin.tsx 登录验证码 by:Leftyer dt:2024-08-06 */
 
 import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 'react';
-import { captchaUtil } from '../util';
-import { ViewStyle } from '../styles';
+import { captchaUtil } from '../util.js';
+import { ViewStyle } from '../styles.js';
 
 /** 验证码组件对外能力 */
 export interface CaptchaHandle { verify(text: string): boolean; refresh(): void; }

@@ -3,9 +3,9 @@
 import type { ReactNode } from 'react';
 import { Empty, Menu, Tooltip, type MenuProps } from 'antd';
 import * as Icons from '@ant-design/icons';
-import { useGlobalTab, useMenu } from '../store/globalState';
-import { ViewStyle, TOOLTIP_RIGHT } from '../styles';
-import { resolveIcon, type GlobalTabItem, type MenuNode } from '../util';
+import { useGlobalTab, useMenu } from '../store/globalState.js';
+import { ViewStyle, TOOLTIP_RIGHT } from '../styles.js';
+import { resolveIcon, type GlobalTabItem, type MenuNode } from '../util.js';
 
 /** 设置模块 tag */
 const MENU_SETTING_TAG = 'moreSetting';

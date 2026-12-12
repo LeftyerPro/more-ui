@@ -2,7 +2,7 @@
 
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { Button, Result } from 'antd';
-import { NO_DRAG_CLASS, fullScreenCenterStyle } from '../tokens';
+import { NO_DRAG_CLASS, fullScreenCenterStyle } from '../tokens.js';
 
 /** 错误边界属性 */
 type ErrorBoundaryProps = { children: ReactNode };

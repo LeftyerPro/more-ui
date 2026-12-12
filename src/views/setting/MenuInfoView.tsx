@@ -3,12 +3,12 @@
 import { useState, useEffect, useMemo, useCallback, useRef, type Key, type ReactNode } from 'react';
 import { Card, Table, Button, Space, Modal, Descriptions, Form, Input, Select, InputNumber, TreeSelect, Row, Col, type TableProps } from 'antd';
 import { PlusOutlined, DeleteOutlined, SearchOutlined, ReloadOutlined, ExportOutlined } from '@ant-design/icons';
-import { formatDateTime, type ExportColumn, confirmDelete, toOptions, renderTag, PLACEHOLDER, renderExpandIcon, collectVisibleIds, subtreeIdsOf, buildTreeData, dtoRows, resData, STATUS_MAP, MENU_TAG, ACT_CODE, type CategoryRecord, type MenuTreeNode, type TreeOption } from '../../util';
-import ExportPlugin from '../../components/ExportPlugin';
-import { failToast } from '../../notify';
-import { DetailFooter, EditFooter, useCrudActions, usePage } from '../../page';
-import { ViewStyle } from '../../styles';
-import type { MenuInfoViewProps } from '../types';
+import { formatDateTime, type ExportColumn, confirmDelete, toOptions, renderTag, PLACEHOLDER, renderExpandIcon, collectVisibleIds, subtreeIdsOf, buildTreeData, dtoRows, resData, STATUS_MAP, MENU_TAG, ACT_CODE, type CategoryRecord, type MenuTreeNode, type TreeOption } from '../../util.js';
+import ExportPlugin from '../../components/ExportPlugin.js';
+import { failToast } from '../../notify.js';
+import { DetailFooter, EditFooter, useCrudActions, usePage } from '../../page.js';
+import { ViewStyle } from '../../styles.js';
+import type { MenuInfoViewProps } from '../types.js';
 
 const { TextArea } = Input;
 

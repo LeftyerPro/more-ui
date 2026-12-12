@@ -3,13 +3,13 @@
 import { useCallback, useEffect, type ReactNode } from 'react';
 import { Card, Table, Button, Space, Modal, Descriptions, Form, Input, Select, Row, Col, InputNumber, message, type TableProps } from 'antd';
 import { PlusOutlined, DeleteOutlined, SearchOutlined, ReloadOutlined, ExportOutlined } from '@ant-design/icons';
-import { formatDateTime, type ExportColumn, confirmDelete, indexColumn, pagePagination, toOptions, renderTag, dtoRows, resData, mapText, PLACEHOLDER, DIC_TYPE_MAP, MENU_TAG, ACT_CODE } from '../../util';
-import { failToast } from '../../notify';
-import ExportPlugin from '../../components/ExportPlugin';
-import { usePage, useCrudActions, DetailFooter, EditFooter } from '../../page';
-import { useMenuReload } from '../../store/globalState';
-import { ViewStyle } from '../../styles';
-import type { DictInfoViewProps, DictQuery, DictRecord } from '../types';
+import { formatDateTime, type ExportColumn, confirmDelete, indexColumn, pagePagination, toOptions, renderTag, dtoRows, resData, mapText, PLACEHOLDER, DIC_TYPE_MAP, MENU_TAG, ACT_CODE } from '../../util.js';
+import { failToast } from '../../notify.js';
+import ExportPlugin from '../../components/ExportPlugin.js';
+import { usePage, useCrudActions, DetailFooter, EditFooter } from '../../page.js';
+import { useMenuReload } from '../../store/globalState.js';
+import { ViewStyle } from '../../styles.js';
+import type { DictInfoViewProps, DictQuery, DictRecord } from '../types.js';
 
 const { TextArea } = Input;
 

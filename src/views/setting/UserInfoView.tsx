@@ -3,12 +3,12 @@
 import { useState, useEffect, useCallback, useRef, type ReactNode } from 'react';
 import { message, Card, Row, Col, Table, Tag, Select, Button, Space, Modal, Descriptions, Form, Input, Typography, Avatar, Alert, Spin, Tree, Checkbox, Upload, Tooltip, type TableProps } from 'antd';
 import { UserOutlined, PlusOutlined, DeleteOutlined, SearchOutlined, ReloadOutlined, ExportOutlined, PlusSquareOutlined, MinusSquareOutlined, CameraOutlined } from '@ant-design/icons';
-import { formatDateTime, type ExportColumn, confirmDelete, indexColumn, pagePagination, toOptions, getAvatar, readFileAsBase64, DOMAIN_ENUMS, PLACEHOLDER, renderTag, avatarExt, validateAvatar, AVATAR_ACCEPT, MAX_AVATAR_SIZE, buildTreeByParent, dtoRows, resData, MENU_TAG, ACT_CODE, type UserOrgRoleRecord, type UserFormValues, type UserRecord, type TreeOption } from '../../util';
-import ExportPlugin from '../../components/ExportPlugin';
-import { failToast, isFormValidateError, toastCode } from '../../notify';
-import { usePage, useCrudActions, DetailFooter, EditFooter } from '../../page';
-import { ViewStyle } from '../../styles';
-import type { UserInfoViewProps } from '../types';
+import { formatDateTime, type ExportColumn, confirmDelete, indexColumn, pagePagination, toOptions, getAvatar, readFileAsBase64, DOMAIN_ENUMS, PLACEHOLDER, renderTag, avatarExt, validateAvatar, AVATAR_ACCEPT, MAX_AVATAR_SIZE, buildTreeByParent, dtoRows, resData, MENU_TAG, ACT_CODE, type UserOrgRoleRecord, type UserFormValues, type UserRecord, type TreeOption } from '../../util.js';
+import ExportPlugin from '../../components/ExportPlugin.js';
+import { failToast, isFormValidateError, toastCode } from '../../notify.js';
+import { usePage, useCrudActions, DetailFooter, EditFooter } from '../../page.js';
+import { ViewStyle } from '../../styles.js';
+import type { UserInfoViewProps } from '../types.js';
 
 const { TextArea } = Input; const { Text } = Typography;
 

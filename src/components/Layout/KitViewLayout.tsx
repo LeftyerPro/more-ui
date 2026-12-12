@@ -2,12 +2,12 @@
 
 import type { ReactNode } from 'react';
 import { Layout } from 'antd';
-import { ViewStyle } from '../../styles';
-import { NO_DRAG_CLASS } from '../../tokens';
-import TabBarPlugin from '../TabBarPlugin';
-import { ActivityTopPlugin, ActivityBottomPlugin, MenuSiderPlugin } from '../ActivityBarPlugin';
-import { useGlobalTab, useMenu } from '../../store/globalState';
-import { DASHBOARD_TAG } from '../../util';
+import { ViewStyle } from '../../styles.js';
+import { NO_DRAG_CLASS } from '../../tokens.js';
+import TabBarPlugin from '../TabBarPlugin.js';
+import { ActivityTopPlugin, ActivityBottomPlugin, MenuSiderPlugin } from '../ActivityBarPlugin.js';
+import { useGlobalTab, useMenu } from '../../store/globalState.js';
+import { DASHBOARD_TAG } from '../../util.js';
 
 const { Content } = Layout;
 

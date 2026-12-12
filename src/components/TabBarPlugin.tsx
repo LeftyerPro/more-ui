@@ -3,10 +3,10 @@
 import { useState, type ReactNode } from 'react';
 import { Tabs, type TabsProps } from 'antd';
 import * as Icons from '@ant-design/icons';
-import { useGlobalTab } from '../store/globalState';
-import { ViewStyle } from '../styles';
-import { NO_DRAG_CLASS } from '../tokens';
-import { resolveIcon, type GlobalTabItem } from '../util';
+import { useGlobalTab } from '../store/globalState.js';
+import { ViewStyle } from '../styles.js';
+import { NO_DRAG_CLASS } from '../tokens.js';
+import { resolveIcon, type GlobalTabItem } from '../util.js';
 
 /** 标签页右键菜单位置 */
 interface TabContextMenuState { x: number; y: number; }

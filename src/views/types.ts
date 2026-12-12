@@ -1,9 +1,9 @@
 /** types.ts 页面下沉所需的宿主契约 by:Leftyer dt:2024-08-06 */
 
-import type { ExportApiResult, ExportRequest, TagItem, CategoryRecord, OrgRecord, RoleRecord, RolePermisRecord, UserRecord, Rec } from '../util';
-import type { BizApprovalDto as KitBizApprovalDto, BizApprovalFlowDto as KitBizApprovalFlowDto, BizApprovalFlowNodeDto as KitBizApprovalFlowNodeDto, BizApprovalFlowQuery as KitBizApprovalFlowQuery, BizApprovalQuery as KitBizApprovalQuery, BizApprovalRecordDto as KitBizApprovalRecordDto, BizApprovalRecordQuery as KitBizApprovalRecordQuery, BizApprovalTaskDto as KitBizApprovalTaskDto, BizApprovalTaskQuery as KitBizApprovalTaskQuery, SysActionDto as KitSysActionDto, SysActionQuery as KitSysActionQuery, SysDictDto as KitSysDictDto, SysDictQuery as KitSysDictQuery, SysLogDto as KitSysLogDto, SysLogQuery as KitSysLogQuery, SysOrgQuery as KitSysOrgQuery, SysRoleQuery as KitSysRoleQuery, SysUserQuery as KitSysUserQuery } from '../kitTypes.generated';
-import type { SaveFileBoxQuery } from '../components/ExportPlugin';
-import type { APIResult, MenuQuery } from '../transport';
+import type { ExportApiResult, ExportRequest, TagItem, CategoryRecord, OrgRecord, RoleRecord, RolePermisRecord, UserRecord, Rec } from '../util.js';
+import type { BizApprovalDto as KitBizApprovalDto, BizApprovalFlowDto as KitBizApprovalFlowDto, BizApprovalFlowNodeDto as KitBizApprovalFlowNodeDto, BizApprovalFlowQuery as KitBizApprovalFlowQuery, BizApprovalQuery as KitBizApprovalQuery, BizApprovalRecordDto as KitBizApprovalRecordDto, BizApprovalRecordQuery as KitBizApprovalRecordQuery, BizApprovalTaskDto as KitBizApprovalTaskDto, BizApprovalTaskQuery as KitBizApprovalTaskQuery, SysActionDto as KitSysActionDto, SysActionQuery as KitSysActionQuery, SysDictDto as KitSysDictDto, SysDictQuery as KitSysDictQuery, SysLogDto as KitSysLogDto, SysLogQuery as KitSysLogQuery, SysOrgQuery as KitSysOrgQuery, SysRoleQuery as KitSysRoleQuery, SysUserQuery as KitSysUserQuery } from '../kitTypes.generated.js';
+import type { SaveFileBoxQuery } from '../components/ExportPlugin.js';
+import type { APIResult, MenuQuery } from '../transport.js';
 
 /** 按钮级授权判定 */
 export type PermisCheck = (menuTag: string, actionCode: string) => boolean;

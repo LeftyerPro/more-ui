@@ -3,12 +3,12 @@
 import { useCallback, useEffect, type ReactNode } from 'react';
 import { Card, Table, Button, Space, Modal, Descriptions, Form, Input, InputNumber, Select, Row, Col, type TableProps } from 'antd';
 import { PlusOutlined, DeleteOutlined, SearchOutlined, ReloadOutlined, ExportOutlined } from '@ant-design/icons';
-import { formatDateTime, type ExportColumn, confirmDelete, indexColumn, pagePagination, toOptions, renderTag, dtoRows, resData, mapText, PLACEHOLDER, RES_TYPE_MAP, GROUP_TYPE_MAP, MENU_TAG, ACT_CODE } from '../../util';
-import { failToast } from '../../notify';
-import ExportPlugin from '../../components/ExportPlugin';
-import { usePage, useCrudActions, DetailFooter, EditFooter } from '../../page';
-import { ViewStyle } from '../../styles';
-import type { ActionInfoViewProps, ActionQuery, ActionRecord } from '../types';
+import { formatDateTime, type ExportColumn, confirmDelete, indexColumn, pagePagination, toOptions, renderTag, dtoRows, resData, mapText, PLACEHOLDER, RES_TYPE_MAP, GROUP_TYPE_MAP, MENU_TAG, ACT_CODE } from '../../util.js';
+import { failToast } from '../../notify.js';
+import ExportPlugin from '../../components/ExportPlugin.js';
+import { usePage, useCrudActions, DetailFooter, EditFooter } from '../../page.js';
+import { ViewStyle } from '../../styles.js';
+import type { ActionInfoViewProps, ActionQuery, ActionRecord } from '../types.js';
 
 const { TextArea } = Input;
 

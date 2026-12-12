@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState, type Key } from 'react';
 import { Button, Form } from 'antd';
-import { failToast, isFormValidateError, toastCode } from './notify';
+import { failToast, isFormValidateError, toastCode } from './notify.js';
 
 /** 弹窗类型 */
 type ModalType = 'detail' | 'edit' | 'add' | null;

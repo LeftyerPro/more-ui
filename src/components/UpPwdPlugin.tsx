@@ -3,12 +3,12 @@
 import { useState, type ReactNode } from 'react';
 import { Avatar, Button, Modal, Space, Form, Input, message } from 'antd';
 import { UserOutlined, LockOutlined } from '@ant-design/icons';
-import { PLACEHOLDER } from '../util';
-import { failToast, isFormValidateError } from '../notify';
-import { ViewStyle } from '../styles';
-import { useAvatar } from '../store/globalState';
-import { transport } from '../transport';
-import type { UserInfoUser } from './UserInfoPlugin';
+import { PLACEHOLDER } from '../util.js';
+import { failToast, isFormValidateError } from '../notify.js';
+import { ViewStyle } from '../styles.js';
+import { useAvatar } from '../store/globalState.js';
+import { transport } from '../transport.js';
+import type { UserInfoUser } from './UserInfoPlugin.js';
 
 /** 修改密码用户契约：复用个人信息契约 */
 export type UpPwdUser = Pick<UserInfoUser, 'id' | 'accountNo' | 'wkNo' | 'avatar'>;

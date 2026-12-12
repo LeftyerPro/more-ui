@@ -3,9 +3,9 @@
 import { useState, useEffect, type ReactNode } from 'react';
 import { Modal, Spin, Button, message } from 'antd';
 import { CloudDownloadOutlined, CheckCircleFilled, CloseCircleFilled } from '@ant-design/icons';
-import { errMsg } from '../notify';
-import { ViewStyle } from '../styles';
-import { transport } from '../transport';
+import { errMsg } from '../notify.js';
+import { ViewStyle } from '../styles.js';
+import { transport } from '../transport.js';
 
 /** 检查更新弹窗参数 */
 interface UpgradeVersionPluginProps {

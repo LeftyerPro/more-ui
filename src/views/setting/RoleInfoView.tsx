@@ -3,13 +3,13 @@
 import { useState, useEffect, useMemo, useCallback, useRef, type Key, type ReactNode } from 'react';
 import { message, Card, Table, Button, Space, Modal, Descriptions, Form, Input, Tree, Tag, Radio, Divider, TreeSelect, Alert, type TableProps, type TreeProps } from 'antd';
 import { PlusOutlined, DeleteOutlined, SearchOutlined, ReloadOutlined, ExportOutlined, AppstoreOutlined, CheckSquareOutlined } from '@ant-design/icons';
-import { formatDateTime, type ExportColumn, confirmDelete, indexColumn, pagePagination, PLACEHOLDER, buildTreeByParent, dtoRows, resData, USER_TYPE_ROOT, MENU_TAG, ACT_CODE, type PermTreeNode, type PermisAction, type RolePermisRecord, type RoleRecord, type TreeOption } from '../../util';
-import { failToast } from '../../notify';
-import { isRoleAdmin } from '../../store/auth';
-import ExportPlugin from '../../components/ExportPlugin';
-import { usePage, useCrudActions, DetailFooter, EditFooter } from '../../page';
-import { ViewStyle } from '../../styles';
-import type { RoleInfoViewProps } from '../types';
+import { formatDateTime, type ExportColumn, confirmDelete, indexColumn, pagePagination, PLACEHOLDER, buildTreeByParent, dtoRows, resData, USER_TYPE_ROOT, MENU_TAG, ACT_CODE, type PermTreeNode, type PermisAction, type RolePermisRecord, type RoleRecord, type TreeOption } from '../../util.js';
+import { failToast } from '../../notify.js';
+import { isRoleAdmin } from '../../store/auth.js';
+import ExportPlugin from '../../components/ExportPlugin.js';
+import { usePage, useCrudActions, DetailFooter, EditFooter } from '../../page.js';
+import { ViewStyle } from '../../styles.js';
+import type { RoleInfoViewProps } from '../types.js';
 
 const { TextArea } = Input;
 

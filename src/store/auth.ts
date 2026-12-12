@@ -3,8 +3,8 @@
 import localForage from 'localforage';
 import { useCallback } from 'react';
 import { create } from 'zustand';
-import { transport } from '../transport';
-import { AUTH_LOGIN_VALID_MS, ROLE_ADMIN_CODES, USER_TYPE_ROOT, USER_TYPE_ADMIN, AUTH_LOGIN_TIME_KEY, AUTH_CURRENT_USER_KEY } from '../util';
+import { transport } from '../transport.js';
+import { AUTH_LOGIN_VALID_MS, ROLE_ADMIN_CODES, USER_TYPE_ROOT, USER_TYPE_ADMIN, AUTH_LOGIN_TIME_KEY, AUTH_CURRENT_USER_KEY } from '../util.js';
 
 /** 认证用户最小契约 */
 export interface AuthUser { id?: string; roles?: string[] | null; }

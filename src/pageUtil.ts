@@ -1,7 +1,7 @@
 /** pageUtil.ts 宿主页面公共工具 by:Leftyer dt:2024-08-06 */
 
 import { message } from 'antd';
-import type { TagItem } from './util';
+import type { TagItem } from './util.js';
 
 /** 产品名来源：后端 GetSysInfo 返回结构最小子集 */
 export interface ProductNameResult {

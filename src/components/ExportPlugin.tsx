@@ -3,9 +3,9 @@
 import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { Modal, Radio, Space, message, Spin, Divider, Typography, Tag, Tooltip, Alert, Button } from 'antd';
 import * as Icons from '@ant-design/icons';
-import { exportUtility, EXPORT_FORMAT_OPTIONS, resolveIcon, type ExportColumn, type ExportRequest, type ExportFormat, type ExportRow, type ExportApiResult } from '../util';
-import { failToast } from '../notify';
-import { ViewStyle } from '../styles';
+import { exportUtility, EXPORT_FORMAT_OPTIONS, resolveIcon, type ExportColumn, type ExportRequest, type ExportFormat, type ExportRow, type ExportApiResult } from '../util.js';
+import { failToast } from '../notify.js';
+import { ViewStyle } from '../styles.js';
 
 const { Text } = Typography;
 

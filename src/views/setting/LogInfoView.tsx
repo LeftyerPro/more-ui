@@ -3,12 +3,12 @@
 import { useCallback, useEffect, type ReactNode } from 'react';
 import { Card, Table, Button, Space, Modal, Descriptions, Input, Select, Form, DatePicker, type TableProps } from 'antd';
 import { DeleteOutlined, SearchOutlined, ReloadOutlined, ExportOutlined } from '@ant-design/icons';
-import { formatDateTime, type ExportColumn, confirmDelete, indexColumn, pagePagination, toOptions, renderTag, dtoRows, resData, mapText, LEVEL_MAP, TYPE_MAP, MENU_TAG, ACT_CODE } from '../../util';
-import { failToast } from '../../notify';
-import ExportPlugin from '../../components/ExportPlugin';
-import { usePage, useCrudActions, DetailFooter } from '../../page';
-import { ViewStyle } from '../../styles';
-import type { LogInfoViewProps, LogQuery, LogRecord } from '../types';
+import { formatDateTime, type ExportColumn, confirmDelete, indexColumn, pagePagination, toOptions, renderTag, dtoRows, resData, mapText, LEVEL_MAP, TYPE_MAP, MENU_TAG, ACT_CODE } from '../../util.js';
+import { failToast } from '../../notify.js';
+import ExportPlugin from '../../components/ExportPlugin.js';
+import { usePage, useCrudActions, DetailFooter } from '../../page.js';
+import { ViewStyle } from '../../styles.js';
+import type { LogInfoViewProps, LogQuery, LogRecord } from '../types.js';
 
 /** 导出列定义 */
 const exportColumns: ExportColumn[] = [{ key: 'logTitle', title: '标题', width: 24 }, { key: 'logDescription', title: '描述', width: 32 }, { key: 'operator', title: '操作人', width: 14 }, { key: 'logLevel', title: '级别', width: 10 }, { key: 'logType', title: '类型', width: 10 }, { key: 'ctime', title: '时间', width: 20 }, { key: 'remark', title: '备注', width: 100 }];

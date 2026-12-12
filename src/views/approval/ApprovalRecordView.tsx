@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Card, Table, Button, Space, Form, Input, type TableProps } from 'antd';
 import { SearchOutlined, ReloadOutlined } from '@ant-design/icons';
-import { formatDateTime, indexColumn, pagePagination, renderTag, dtoRows, resData, queryOf, PLACEHOLDER, APPROVAL_ACTION_MAP, APPROVAL_STATUS_MAP } from '../../util';
-import { failToast } from '../../notify';
-import { usePage } from '../../page';
-import { ViewStyle } from '../../styles';
-import type { ApprovalRecord, ApprovalRecordQuery, ApprovalRecordViewProps } from '../types';
+import { formatDateTime, indexColumn, pagePagination, renderTag, dtoRows, resData, queryOf, PLACEHOLDER, APPROVAL_ACTION_MAP, APPROVAL_STATUS_MAP } from '../../util.js';
+import { failToast } from '../../notify.js';
+import { usePage } from '../../page.js';
+import { ViewStyle } from '../../styles.js';
+import type { ApprovalRecord, ApprovalRecordQuery, ApprovalRecordViewProps } from '../types.js';
 
 /** 主组件 */
 export default function ApprovalRecordView({ getPage, getUserList }: ApprovalRecordViewProps): ReactNode {

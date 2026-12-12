@@ -1,7 +1,7 @@
 /** styles.ts 全局视图样式集合 by:Leftyer dt:2024-08-06 */
 
 import type { CSSProperties } from 'react';
-import { COLOR, ELLIPSIS, TOKEN as C, WIDTH_240 } from './tokens';
+import { COLOR, ELLIPSIS, TOKEN as C, WIDTH_240 } from './tokens.js';
 
 
 /** 右键菜单项基础样式 */

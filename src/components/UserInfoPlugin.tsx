@@ -3,11 +3,11 @@
 import { useState, type ReactNode } from 'react';
 import { Avatar, Button, Modal, Space, Descriptions, Upload, Spin, message } from 'antd';
 import { UserOutlined, CameraOutlined } from '@ant-design/icons';
-import { formatDateTime, renderTag, getAvatar, readFileAsBase64, DOMAIN_ENUMS, PLACEHOLDER, avatarExt, validateAvatar, AVATAR_ACCEPT } from '../util';
-import { failToast } from '../notify';
-import { ViewStyle } from '../styles';
-import { useAvatar } from '../store/globalState';
-import { transport } from '../transport';
+import { formatDateTime, renderTag, getAvatar, readFileAsBase64, DOMAIN_ENUMS, PLACEHOLDER, avatarExt, validateAvatar, AVATAR_ACCEPT } from '../util.js';
+import { failToast } from '../notify.js';
+import { ViewStyle } from '../styles.js';
+import { useAvatar } from '../store/globalState.js';
+import { transport } from '../transport.js';
 
 /** 个人信息用户契约 */
 export interface UserInfoUser { id?: string; accountNo?: string; phone?: string; wkNo?: string; avatar?: string; accountType?: number; isActive?: number; ctime?: string; utime?: string; orgNames?: string[]; roleNames?: string[]; remark?: string; }

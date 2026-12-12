@@ -3,10 +3,10 @@
 import { createElement, type CSSProperties, type ElementType, type MouseEvent, type MouseEventHandler, type ReactNode } from 'react';
 import { Modal, Tag, message, type TablePaginationConfig, type TableProps } from 'antd';
 import { MinusSquareOutlined, PlusSquareOutlined } from '@ant-design/icons';
-import { ViewStyle } from './styles';
-import { transport, type APIResult } from './transport';
-import { errMsg } from './notify';
-import type { SysActionDto as KitSysActionDto, SysCategoryDto as KitSysCategoryDto, SysOrgDto as KitSysOrgDto, SysRoleDto as KitSysRoleDto, SysRolePermisDto as KitSysRolePermisDto, SysUserDto as KitSysUserDto, SysUserOrgRoleDto as KitSysUserOrgRoleDto } from './kitTypes.generated';
+import { ViewStyle } from './styles.js';
+import { transport, type APIResult } from './transport.js';
+import { errMsg } from './notify.js';
+import type { SysActionDto as KitSysActionDto, SysCategoryDto as KitSysCategoryDto, SysOrgDto as KitSysOrgDto, SysRoleDto as KitSysRoleDto, SysRolePermisDto as KitSysRolePermisDto, SysUserDto as KitSysUserDto, SysUserOrgRoleDto as KitSysUserOrgRoleDto } from './kitTypes.generated.js';
 
 /** 视图投影：id 必填，其余字段可选 */
 export type Rec<T, K extends keyof T> = Pick<T, Extract<K, 'id'>> & Partial<Pick<T, Exclude<K, 'id'>>>;
