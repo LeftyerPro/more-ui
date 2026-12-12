@@ -337,8 +337,8 @@ export const STATUS_MAP: Record<number, TagItem> = { 1: { text: '启用', color:
 /** 菜单标签 */
 export const MENU_TAG = { USER: 'UserInfoView', ROLE: 'RoleInfoView', ORG: 'OrgInfoView', MENU: 'MenuInfoView', ACTION: 'ActionInfoView', DICT: 'DictInfoView', LOG: 'LogInfoView', FLOW: 'ApprovalFlowView', TASK: 'ApprovalTaskView', RECORD: 'ApprovalRecordView', LEAVE: 'LeaveView', DOC: 'DocView' } as const;
 
-/** 按钮动作码 */
-export const ACT_CODE = { VIEW: 'VIEW', ADD: 'ADD', EDIT: 'EDIT', DELETE: 'DELETE', UPLOAD: 'UPLOAD', DOWNLOAD: 'DOWNLOAD', SHARE: 'SHARE' } as const;
+/** 按钮动作码：与 sys_action.actcode 一致，SHARE 无消费端点已随码表移除 */
+export const ACT_CODE = { VIEW: 'VIEW', ADD: 'ADD', EDIT: 'EDIT', DELETE: 'DELETE', UPLOAD: 'UPLOAD', DOWNLOAD: 'DOWNLOAD' } as const;
 
 /** 审批单状态 */
 export const APPROVAL_STATUS_MAP: Record<number, TagItem> = { 1: { text: '审批中', color: 'processing' }, 2: { text: '已通过', color: 'success' }, 3: { text: '已驳回', color: 'error' }, 4: { text: '已撤销', color: 'default' } };
