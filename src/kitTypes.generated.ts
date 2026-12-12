@@ -1,4 +1,4 @@
-/** kitTypes.generated.ts 由 Wails 绑定自动转写，禁止手改；重新生成见 more-empty\tools\gen-kit-types.ps1 by:Leftyer */
+/** kitTypes.generated.ts 由 Wails 绑定自动转写，禁止手改；重新生成见 more-empty\tools\gen-kit-types.ps1 by:Leftyer dt:2024-08-06 */
 
 /**
  * * BizApprovalDto 查询模型：附加查询条件与关联补齐载荷 by:Leftyer dt:2024-08-06
